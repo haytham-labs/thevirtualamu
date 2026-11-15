@@ -17,10 +17,12 @@
     "db:migrate": "pnpm --filter @amu/db migrate",
     "db:push": "pnpm --filter @amu/db push",
     "db:seed": "pnpm --filter @amu/db seed",
-    "db:studio": "pnpm --filter @amu/db studio"
+    "db:studio": "pnpm --filter @amu/db studio",
+    "generate:world-map": "node scripts/generate-world-map.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
+    "topojson-client": "^3.1.0",
     "turbo": "^2.5.0",
     "typescript": "^5.8.3"
   }

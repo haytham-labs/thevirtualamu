@@ -12,130 +12,73 @@ import {
 } from "@amu/config";
 import { Badge, EmptyState, Stat } from "@amu/ui";
 import { formatNumber, formatShortDate } from "@/lib/format";
+import { projectX, projectY, VIEW_HEIGHT, VIEW_WIDTH } from "./projection";
 
 type RegionFilter = CityRegion | "all";
 
-/**
- * Rough equirectangular landmasses, stored as [lon, lat] rings and projected
- * with the exact same formula as the pins. Purely decorative — the data layer
- * is @amu/config/world/cities. No image assets, no map tile dependency.
+/* ── Pin clustering ───────────────────────────────────────────
+ * Aligarh and Delhi are 0.24% apart on this projection — about one pixel at
+ * mobile width. Moving them apart would lie about geography, which is what the
+ * previous version did (Delhi drifted ~11° east). Instead nearby cities share one
+ * marker that sits exactly on the largest of them, and clicking it cycles
+ * through the cities it contains.
+ *
+ * Anchoring at the biggest city rather than a weighted centroid matters: a
+ * centroid puts "New York +1" in upstate New York and "Riyadh +1" in empty
+ * desert. The anchor is always a real place, and because a cluster is only
+ * created when no existing anchor is within the radius, every marker is at least
+ * CLUSTER_RADIUS degrees from its neighbours.
  */
-const LANDMASSES: [number, number][][] = [
-  // North America
-  [
-    [-168, 65], [-165, 54], [-150, 59], [-140, 69], [-125, 70], [-110, 69],
-    [-95, 72], [-82, 70], [-62, 60], [-55, 51], [-66, 45], [-70, 41],
-    [-75, 35], [-81, 25], [-84, 30], [-90, 29], [-97, 26], [-105, 22],
-    [-112, 29], [-118, 32], [-124, 40], [-128, 50], [-140, 58], [-155, 61],
-  ],
-  // Central America
-  [
-    [-97, 17], [-90, 15], [-83, 9], [-78, 8], [-82, 12], [-88, 16], [-94, 18],
-  ],
-  // South America
-  [
-    [-79, 8], [-72, 11], [-60, 10], [-50, 1], [-35, -6], [-38, -22],
-    [-48, -28], [-58, -38], [-62, -50], [-70, -55], [-73, -42], [-70, -20],
-    [-80, -5], [-81, 2],
-  ],
-  // Greenland
-  [
-    [-45, 60], [-22, 69], [-18, 78], [-32, 83], [-55, 82], [-62, 74], [-55, 65],
-  ],
-  // Europe
-  [
-    [-10, 36], [-9, 44], [-2, 48], [2, 51], [6, 58], [12, 55], [10, 64],
-    [20, 70], [30, 70], [40, 66], [40, 56], [30, 45], [20, 40], [12, 38],
-    [3, 42],
-  ],
-  // Africa
-  [
-    [-17, 15], [-17, 21], [-5, 36], [10, 37], [25, 32], [35, 31], [43, 12],
-    [51, 12], [42, -2], [40, -15], [35, -25], [20, -35], [15, -28], [12, -15],
-    [9, 4], [-8, 4],
-  ],
-  // Asia (main landmass)
-  [
-    [40, 60], [55, 70], [75, 76], [100, 78], [130, 73], [160, 70], [180, 66],
-    [180, 52], [165, 55], [150, 46], [145, 36], [135, 30], [125, 24],
-    [120, 34], [128, 44], [118, 50], [100, 51], [85, 48], [70, 50], [55, 52],
-    [45, 56],
-  ],
-  // Indian subcontinent
-  [
-    [67, 25], [72, 21], [74, 15], [77, 8], [80, 13], [83, 18], [89, 23],
-    [92, 25], [87, 27], [80, 29], [74, 29], [68, 27],
-  ],
-  // Australia
-  [
-    [114, -22], [122, -18], [130, -12], [142, -11], [147, -19], [153, -28],
-    [150, -38], [140, -38], [129, -32], [115, -34],
-  ],
-  // New Zealand
-  [
-    [166, -46], [174, -41], [178, -37], [173, -34], [168, -40], [164, -44],
-  ],
-];
+const CLUSTER_RADIUS = 5.5;
 
-function landPath(points: [number, number][]): string {
-  return `${points
-    .map(([lon, lat], index) => `${index === 0 ? "M" : "L"}${(lon + 180).toFixed(2)} ${(90 - lat).toFixed(2)}`)
-    .join(" ")} Z`;
+interface Cluster {
+  key: string;
+  /** Largest first — `cities[0]` is the anchor the marker sits on. */
+  cities: AlumniCity[];
+  aligs: number;
+  x: number;
+  y: number;
+  milestoneCount: number;
 }
 
-function project(city: AlumniCity): { x: number; y: number } {
-  return {
-    x: ((city.lon + 180) / 360) * 100,
-    y: ((90 - city.lat) / 180) * 100,
-  };
-}
+function clusterCities(cities: AlumniCity[]): Cluster[] {
+  const sorted = [...cities].sort((a, b) => b.aligs - a.aligs);
+  const clusters: Cluster[] = [];
 
-/**
- * London and Manchester are four screen-pixels apart on a 700px globe — and so
- * are Aligarh and Delhi. Nudge colliding pins into a deterministic ring so each
- * one keeps its own hit target. Positions are approximate by a few degrees; the
- * city panel and the tooltip carry the exact place.
- */
-const PIN_OFFSETS: [number, number][] = [
-  [0, 0],
-  [3.2, 0],
-  [-3.2, 0],
-  [0, 5.4],
-  [0, -5.4],
-  [3.2, 5.4],
-  [-3.2, 5.4],
-  [3.2, -5.4],
-  [-3.2, -5.4],
-  [6.4, 0],
-  [-6.4, 0],
-  [0, 10.8],
-  [0, -10.8],
-];
+  for (const city of sorted) {
+    const x = projectX(city.lon);
+    const y = projectY(city.lat);
+    const host = clusters.find(
+      (cluster) =>
+        Math.abs(cluster.x - x) < CLUSTER_RADIUS && Math.abs(cluster.y - y) < CLUSTER_RADIUS,
+    );
 
-function spreadPins(cities: AlumniCity[]): { city: AlumniCity; left: number; top: number }[] {
-  const placed: { x: number; y: number }[] = [];
-  return cities.map((city) => {
-    const base = project(city);
-    let chosen = base;
-    for (const [dx, dy] of PIN_OFFSETS) {
-      const candidate = {
-        x: Math.min(98, Math.max(2, base.x + dx)),
-        y: Math.min(97, Math.max(3, base.y + dy)),
-      };
-      const clear = placed.every(
-        (point) => Math.abs(point.x - candidate.x) >= 2.6 || Math.abs(point.y - candidate.y) >= 5,
-      );
-      if (clear) {
-        chosen = candidate;
-        break;
-      }
+    if (host) {
+      host.cities.push(city);
+      host.aligs += city.aligs;
+      if (city.milestone) host.milestoneCount += 1;
+    } else {
+      clusters.push({
+        key: city.id,
+        cities: [city],
+        aligs: city.aligs,
+        x,
+        y,
+        milestoneCount: city.milestone ? 1 : 0,
+      });
     }
-    placed.push(chosen);
-    return { city, left: chosen.x, top: chosen.y };
-  });
+  }
+
+  return clusters;
 }
 
-export function MilestoneGlobe() {
+/**
+ * @param land Server-rendered map layers (`<WorldMap />`), passed in from the
+ *   page. Client components cannot import a server component, so the coastline
+ *   data is composed on the server and arrives here as a finished node — which
+ *   keeps ~105 KiB of coordinates out of the browser bundle.
+ */
+export function MilestoneGlobe({ land }: { land: React.ReactNode }) {
   const [region, setRegion] = useState<RegionFilter>("all");
   const [milestonesOnly, setMilestonesOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>("aligarh");
@@ -153,14 +96,39 @@ export function MilestoneGlobe() {
   const milestones = useMemo(
     () =>
       ALUMNI_CITIES.filter((city) => city.milestone).sort(
-        (a, b) =>
-          Date.parse(b.milestone!.date) - Date.parse(a.milestone!.date),
+        (a, b) => Date.parse(b.milestone!.date) - Date.parse(a.milestone!.date),
       ),
     [],
   );
 
   const selected = ALUMNI_CITIES.find((city) => city.id === selectedId) ?? null;
-  const positionedCities = useMemo(() => spreadPins(cities), [cities]);
+  const clusters = useMemo(() => clusterCities(cities), [cities]);
+
+  const maxAligs = useMemo(
+    () => Math.max(...ALUMNI_CITIES.map((city) => city.aligs)),
+    [],
+  );
+  const minAligs = useMemo(
+    () => Math.min(...ALUMNI_CITIES.map((city) => city.aligs)),
+    [],
+  );
+
+  function dotSize(aligs: number): number {
+    const t =
+      (Math.log(aligs) - Math.log(minAligs)) /
+      Math.max(1, Math.log(maxAligs) - Math.log(minAligs));
+    return Math.round(6 + t * 6);
+  }
+
+  function pickCluster(cluster: Cluster) {
+    if (cluster.cities.length === 1) {
+      setSelectedId(cluster.cities[0].id);
+      return;
+    }
+    const index = cluster.cities.findIndex((city) => city.id === selectedId);
+    setSelectedId(cluster.cities[(index + 1) % cluster.cities.length].id);
+  }
+
   const topCities = useMemo(
     () => [...ALUMNI_CITIES].sort((a, b) => b.aligs - a.aligs).slice(0, 6),
     [],
@@ -178,6 +146,7 @@ export function MilestoneGlobe() {
       })),
     [],
   );
+
 
   return (
     <div className="stack gap-5">
@@ -230,62 +199,61 @@ export function MilestoneGlobe() {
         <div className="stack gap-3">
           <div className="globe-stage">
             <svg
-              className="absolute inset-0 h-full w-full"
+              className="globe-map absolute inset-0 h-full w-full"
               viewBox="0 0 360 180"
               preserveAspectRatio="none"
-              aria-hidden
+              role="img"
+              aria-label="World map with AMU alumni city chapters"
             >
-              <defs>
-                <radialGradient id="globe-glow" cx="50%" cy="42%" r="60%">
-                  <stop offset="0%" stopColor="#2b3d26" stopOpacity="0.95" />
-                  <stop offset="70%" stopColor="#141c12" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#0d110c" stopOpacity="1" />
-                </radialGradient>
-              </defs>
-              <rect width="360" height="180" fill="url(#globe-glow)" />
-              {LANDMASSES.map((ring, index) => (
-                <path
-                  key={index}
-                  d={landPath(ring)}
-                  fill="rgba(156,184,134,0.20)"
-                  stroke="rgba(232,207,148,0.22)"
-                  strokeWidth="0.5"
-                  strokeLinejoin="round"
-                />
-              ))}
-              <line
-                x1="0"
-                y1="90"
-                x2="360"
-                y2="90"
-                stroke="rgba(232,207,148,0.12)"
-                strokeWidth="0.4"
-                strokeDasharray="2 3"
-              />
+              {land}
             </svg>
-            <div className="globe-grid" />
 
-            {positionedCities.map(({ city, left, top }) => {
-              const isSelected = city.id === selectedId;
+            {clusters.map((cluster) => {
+              const isSelected = cluster.cities.some((city) => city.id === selectedId);
+              // The marker sits on `cities[0]`, so the label names it. The badge
+              // to its right says how many other cities share the marker.
+              const anchor = cluster.cities[0];
+              const size = dotSize(cluster.aligs);
+              const left = (cluster.x / VIEW_WIDTH) * 100;
+              const top = (cluster.y / VIEW_HEIGHT) * 100;
+              const names = cluster.cities.map((city) => city.city).join(", ");
+
               return (
                 <button
-                  key={city.id}
+                  key={cluster.key}
                   type="button"
                   className="globe-pin"
                   style={{ left: `${left}%`, top: `${top}%` }}
-                  onClick={() => setSelectedId(city.id)}
+                  onClick={() => pickCluster(cluster)}
                   aria-pressed={isSelected}
-                  title={`${city.city}, ${city.country} · ${formatNumber(city.aligs)} Aligs`}
+                  aria-label={`${names}, ${formatNumber(cluster.aligs)} Aligs${
+                    cluster.cities.length > 1 ? `, ${cluster.cities.length} cities` : ""
+                  }`}
+                  title={`${names} · ${formatNumber(cluster.aligs)} Aligs${
+                    cluster.cities.length > 1
+                      ? " · click to cycle through these cities"
+                      : ""
+                  }`}
+                  data-cluster={cluster.cities.length > 1}
                 >
                   <span
                     className="globe-dot"
-                    data-milestone={city.milestone ? "true" : "false"}
+                    data-milestone={cluster.milestoneCount > 0 ? "true" : "false"}
+                    style={{ width: `${size}px`, height: `${size}px` }}
                   />
-                  {city.milestone || isSelected || cities.length <= 8 ? (
-                    <span className="globe-name" data-selected={isSelected} aria-hidden>
-                      {city.city}
+                  {cluster.cities.length > 1 ? (
+                    <span className="globe-count" aria-hidden>
+                      {cluster.cities.length}
                     </span>
                   ) : null}
+                  <span
+                    className="globe-name"
+                    data-selected={isSelected}
+                    data-side={left > 72 ? "left" : "right"}
+                    aria-hidden
+                  >
+                    {anchor.city}
+                  </span>
                 </button>
               );
             })}
@@ -295,9 +263,13 @@ export function MilestoneGlobe() {
                 Milestone Globe
               </p>
               <p className="text-[11px] text-sand-200">
-                {cities.length} cities · glowing pins are milestones
+                {cities.length} cities · {clusters.length} markers · dot size = Aligs
               </p>
             </div>
+
+            <p className="pointer-events-none absolute right-3 bottom-3 text-[9px] text-sand-200/50">
+              Natural Earth · equirectangular
+            </p>
           </div>
 
           <div className="card">
@@ -366,7 +338,9 @@ export function MilestoneGlobe() {
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-ink-500">
-                  {((selected.aligs / TOTAL_ALIGS) * 100).toFixed(1)}% of mapped Aligs
+                  {((selected.aligs / TOTAL_ALIGS) * 100).toFixed(1)}% of mapped Aligs ·{" "}
+                  {selected.lat.toFixed(2)}°{selected.lat >= 0 ? "N" : "S"},{" "}
+                  {Math.abs(selected.lon).toFixed(2)}°{selected.lon >= 0 ? "E" : "W"}
                 </p>
               </div>
 

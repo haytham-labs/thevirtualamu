@@ -891,15 +891,16 @@ button {
     #131a11;
   border: 1px solid rgba(232, 207, 148, 0.16);
   overflow: hidden;
+  /* A world map must stay 2:1 or the continents stretch, so no min-height:
+     a fixed floor breaks the ratio whenever the column is narrow. */
   aspect-ratio: 2 / 1;
-  min-height: 300px;
 }
-.globe-grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(232, 207, 148, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+/* The projection runs to ±90°, so Antarctica fills the bottom band. Fading it
+   out reads as a map cropped near 60°S instead of a stray grey strip, and it
+   keeps the network — not the pole — as the subject. */
+.globe-map {
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 97%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 97%);
 }
 .globe-pin {
   position: absolute;
@@ -935,6 +936,23 @@ button {
   background: #f0dcae;
   box-shadow: 0 0 0 5px rgba(232, 207, 148, 0.22), 0 0 26px rgba(232, 207, 148, 0.8);
 }
+.globe-count {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(19, 26, 17, 0.9);
+  border: 1px solid rgba(232, 207, 148, 0.45);
+  color: var(--color-gold-300);
+  font-size: 0.5rem;
+  line-height: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 .globe-name {
   position: absolute;
   left: 14px;
@@ -947,6 +965,12 @@ button {
   pointer-events: none;
   transition: opacity 120ms ease;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+/* Pins near the right edge label leftwards so the text stays on the stage. */
+.globe-name[data-side="left"] {
+  left: auto;
+  right: 14px;
+  text-align: right;
 }
 .globe-pin:hover .globe-name,
 .globe-pin:focus-visible .globe-name,

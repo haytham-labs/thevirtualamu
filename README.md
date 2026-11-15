@@ -162,6 +162,24 @@ Key files:
 3. Add actions and a room type if it opens a surface.
 4. That's it — it appears on the map, in the index and in Quick Jump.
 
+### The Milestone Globe
+
+The world map at `/globe` is drawn from real data, not decorative shapes:
+
+- **Real coastlines.** Natural Earth 110m country outlines, committed as
+  `packages/config/src/world/geo.ts` and regenerated with
+  `pnpm generate:world-map`. No tiles, no API key, no runtime fetch.
+- **One honest projection.** Equirectangular on a 360 × 180 grid, and the stage
+  keeps a 2:1 aspect ratio, so land is never stretched and a pin at 78.08°E,
+  27.88°N lands on Aligarh at every screen size.
+- **Pins are not nudged.** Aligarh, Delhi and Lucknow are 0.2% apart on this
+  projection, so nearby cities share one marker anchored on the largest of them,
+  with a badge for the count. Clicking cycles through the cities it contains.
+  Moving pins apart to avoid overlap would misrepresent where people live.
+- **Server-rendered.** The 105 KiB of coordinates are rendered by
+  `components/globe/WorldMap.tsx` on the server and passed into the client
+  component as a node, so they never enter the browser bundle.
+
 ---
 
 ## XP, quests and leaderboards
@@ -354,6 +372,7 @@ free tiers), and object storage (the egress math never works in your favour).
 | `pnpm db:push` / `pnpm db:migrate` | sync schema / create migration |
 | `pnpm db:seed` | halls, departments, quests, events, cities, badges |
 | `pnpm db:studio` | Prisma Studio |
+| `pnpm generate:world-map` | regenerate the Globe's coastlines from Natural Earth 110m |
 
 ## Design principles
 

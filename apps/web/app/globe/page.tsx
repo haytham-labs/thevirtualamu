@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ALUMNI_CITIES, REGION_ORDER, TOTAL_ALIGS } from "@amu/config";
 import { MilestoneGlobe } from "@/components/globe/MilestoneGlobe";
+import { WorldMap } from "@/components/globe/WorldMap";
 
 export const metadata: Metadata = {
   title: "Milestone Globe",
@@ -54,7 +55,7 @@ export default function GlobePage() {
         </Link>
       </div>
 
-      <MilestoneGlobe />
+      <MilestoneGlobe land={<WorldMap />} />
     </main>
   );
 }
