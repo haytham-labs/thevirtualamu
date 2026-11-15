@@ -1,0 +1,4 @@
+[build]
+  base = "apps/org-site"
+  command = "echo 'Static site; no build step required'"
+  publish = "public"
