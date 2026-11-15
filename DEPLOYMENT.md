@@ -235,7 +235,7 @@ When you want a single bill, or managed vendors stop fitting. 1 vCPU / 2 GB is
 enough at this traffic level; Hetzner CX22 (~€4.5/mo) is the usual pick.
 
 ```bash
-git clone https://github.com/<owner>/amu-aligs.git && cd amu-aligs
+git clone https://github.com/haytham-labs/thevirtualamu.git && cd thevirtualamu
 cp .env.production.example .env      # fill in DOMAIN, DATABASE_URL, CLERK_*, RESEND_*, R2_*
 docker compose -f docker-compose.prod.yml up -d --build
 
@@ -255,7 +255,7 @@ On this path you can delete the `postgres` and `redis` services from
 
 ```bash
 # /etc/cron.daily/amu-backup
-docker compose -f /home/amu/amu-aligs/docker-compose.prod.yml exec -T postgres \
+docker compose -f /home/amu/thevirtualamu/docker-compose.prod.yml exec -T postgres \
   pg_dump -U amu amu_aligs | gzip > /var/backups/amu-$(date +%F).sql.gz
 find /var/backups -name 'amu-*.sql.gz' -mtime +14 -delete
 ```

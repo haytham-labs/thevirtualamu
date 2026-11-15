@@ -618,6 +618,130 @@ button {
   }
 }
 
+/* ── Footer ─────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: 4.5rem;
+  background:
+    radial-gradient(700px 260px at 12% 0%, rgba(195, 155, 69, 0.16), transparent 68%),
+    linear-gradient(170deg, #2b221d, #1b1512 72%);
+  border-top: 1px solid rgba(232, 207, 148, 0.22);
+  color: var(--color-sand-200);
+}
+.site-footer-inner {
+  padding-block: 2.75rem 1.4rem;
+}
+.footer-grid {
+  display: grid;
+  gap: 2rem 1.5rem;
+  grid-template-columns: 1fr;
+}
+/* Two link columns fit from 420px up; the brand always spans the row. */
+@media (min-width: 420px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 640px) {
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1.7fr repeat(3, 1fr);
+    gap: 1.5rem 2.5rem;
+  }
+  .footer-brand {
+    grid-column: auto;
+  }
+}
+.footer-wordmark {
+  font-family: var(--font-display);
+  color: var(--color-sand-50);
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+.footer-tagline {
+  margin-top: 0.15rem;
+  color: var(--color-gold-300);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.footer-desc {
+  margin-top: 0.85rem;
+  max-width: 46ch;
+  color: var(--color-sand-300);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.footer-note {
+  margin-top: 0.85rem;
+  max-width: 46ch;
+  color: var(--color-sand-400);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.footer-heading {
+  color: var(--color-gold-300);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  width: fit-content;
+  color: var(--color-sand-300);
+  font-size: 0.86rem;
+  transition: color 0.15s ease;
+}
+.footer-link:hover,
+.footer-inline-link:hover {
+  color: var(--color-gold-300);
+}
+.footer-external {
+  font-size: 0.72em;
+  color: var(--color-sand-500);
+}
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(232, 207, 148, 0.14);
+  color: var(--color-sand-400);
+  font-size: 0.75rem;
+}
+.footer-attrib {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.1rem;
+}
+.footer-inline-link {
+  color: var(--color-sand-300);
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 207, 148, 0.35);
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
 /* ── Campus shell & HUD ─────────────────────────────────────── */
 .campus-shell {
   position: relative;
