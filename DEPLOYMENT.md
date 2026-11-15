@@ -1,18 +1,23 @@
 # Launch runbook
 
 Target: **500–2,000 monthly users**, roughly 20–60 concurrent on a good evening.
-Cost at this size: **$0–10/month**. Everything below has a free tier that this
-traffic level fits inside.
 
-Two hosting shapes are covered:
+| Piece | Service | Free tier covers it? |
+| --- | --- | --- |
+| Web | Cloudflare Workers (OpenNext) | Yes — 100k requests/day, 3 MiB bundle |
+| Database | Neon Postgres | Yes — 0.5 GB |
+| Identity | Clerk | Yes — 10,000 monthly active users |
+| Email | Resend | Yes — 3,000/month, 100/day |
+| Storage | Cloudflare R2 | Yes — 10 GB, zero egress |
+| Realtime | Fly.io | No — ~$3–5/month for one warm machine |
+| Redis (optional) | Upstash | Yes — 10k commands/day |
 
-- **Path A — managed (recommended first launch).** Vercel + Fly.io + Neon. No
-  server to patch, free at this scale, fifteen minutes of setup.
-- **Path B — one VPS.** `docker-compose.prod.yml` + Caddy. ~$6/month, one box,
-  nothing to outgrow. Use it when you want a single bill or managed vendors stop
-  fitting.
+**Total: $0–5/month.** The only line item with no free tier that fits is the
+realtime service, because Socket.io needs a long-lived process and Cloudflare
+Workers cannot host one.
 
-Both paths run the same code. Nothing in the repository changes between them.
+Two hosting shapes are covered: the managed stack above, and a single VPS
+running everything in Docker. Both run the same code.
 
 ---
 
@@ -20,159 +25,218 @@ Both paths run the same code. Nothing in the repository changes between them.
 
 | # | Requirement | Why |
 | --- | --- | --- |
-| 1 | `AUTH_SECRET` set to 32+ random bytes | Sessions are unsigned without it; `/api/health` returns 503 |
-| 2 | `AUTH_DEMO_MODE` **unset or `false`** | `true` lets anyone mint a session as any email |
-| 3 | `NEXT_PUBLIC_AUTH_ENABLED=false` unless a provider is configured | Otherwise the sign-in buttons dead-end |
-| 4 | `prisma migrate deploy` has run | Otherwise `/api/verify` throws on first use |
-| 5 | `CORS_ORIGIN` on the realtime service equals the web origin exactly | A trailing slash silently breaks chat |
-| 6 | `NEXT_PUBLIC_REALTIME_URL` points at the realtime service | Without it the app runs in demo presence |
-| 7 | A health check is watching `/api/health` and `/health` | Catches the two failures above immediately |
+| 1 | `CLERK_SECRET_KEY` + `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` set | Without them the app runs in demo mode and nobody can verify |
+| 2 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` present **at build time** | It is inlined into the browser bundle; setting it only at runtime does nothing |
+| 3 | `prisma migrate deploy` has run against Neon | Otherwise `/api/verify` fails on first use |
+| 4 | `CORS_ORIGIN` on the realtime service equals the web origin exactly | A trailing slash silently breaks chat |
+| 5 | `NEXT_PUBLIC_REALTIME_URL` points at the realtime service | Without it the app shows demo presence |
+| 6 | R2 bucket CORS allows `PUT` from your origin | Otherwise the browser blocks the upload |
+| 7 | `RESEND_FROM` uses a domain verified in Resend | Resend rejects unverified senders; email is then skipped silently |
 
-Nothing else is required. The map, directory, quests, events, leaderboards and
+Everything else is optional. The map, directory, quests, events, leaderboards and
 treasure hunt are static and work with zero backends.
 
 ---
 
-## Path A — managed hosting
+## Path A — managed stack
 
 ### 0. Prerequisites
 
-- The repository pushed to GitHub (see README).
-- Accounts: [Vercel](https://vercel.com), [Fly.io](https://fly.io),
-  [Neon](https://neon.tech). All free, all require a card for identity except Neon.
-- A domain. Not required to start — you can launch on `*.vercel.app` — but
-  `AUTH_URL` and `CORS_ORIGIN` must be updated when you add one, so add it first
-  if you have it.
+- Repository pushed to GitHub.
+- A Cloudflare account with your domain's DNS on Cloudflare (needed for the
+  Worker's custom domain and for R2).
+- Accounts: [Neon](https://neon.tech), [Clerk](https://dashboard.clerk.com),
+  [Resend](https://resend.com), [Fly.io](https://fly.io).
+- Node 22 and pnpm locally: `corepack enable`.
 
 ### 1. Database — Neon
 
-1. Create a project in the region nearest your users. For AMU/India, use
+1. Create a project in the region nearest your users. For AMU/India use
    **AWS ap-south-1 (Mumbai)**.
-2. From **Connect**, copy two strings:
-   - the **pooled** connection string (host contains `-pooler`) → this is the
-     app's `DATABASE_URL`.
-   - the **direct** connection string → used only for migrations.
-3. Nothing else to configure. Neon's free tier is 0.5 GB, which holds a few
-   hundred thousand rows — years of this project's data.
+2. Copy two strings from **Connect**:
+   - **pooled** (host contains `-pooler`) → runtime `DATABASE_URL`
+   - **direct** → migrations only
 
-> Why two strings: serverless functions open many short-lived connections and
-> will exhaust Postgres' connection limit without pooling. Prisma's migration
-> engine, in contrast, cannot run through PgBouncer in transaction mode.
+Neon's serverless driver talks HTTP/WebSocket, which is what makes Prisma work
+inside a Worker at all. Do not skip the `-pooler` host: Workers open many short
+connections and will exhaust Postgres' limit without it.
 
-### 2. Web — Vercel
+### 2. Identity — Clerk
 
-1. **Add New → Project → Import** the repository.
-2. **Root Directory:** `apps/web`.
-3. Vercel detects pnpm workspaces and installs from the repository root. If the
-   build fails with "module not found: @amu/config", open
-   **Settings → Build & Development** and enable
-   **Include source files outside of the Root Directory**.
-4. **Environment Variables** (Production and Preview):
+1. Create an application. Note the **Publishable key** (`pk_test_…` /
+   `pk_live_…`) and **Secret key** (`sk_…`).
+2. **User & Authentication → Email, Phone, Username**: enable Email address.
+3. **SSO connections**: enable Google and/or LinkedIn if you want them. Clerk
+   holds the OAuth client secrets, so you no longer manage them here.
+4. **Domains**: add your production domain. Also add `localhost:3000` for local
+   development (Clerk's dev instance usually includes it).
+5. Leave session lifetime at the default. The app reads `sessionClaims` for the
+   email and falls back to the Backend API when a claim is missing.
 
-   | Key | Value |
-   | --- | --- |
-   | `DATABASE_URL` | Neon **pooled** string |
-   | `AUTH_SECRET` | `openssl rand -base64 32` |
-   | `AUTH_URL` | `https://your-domain` (or the `*.vercel.app` URL) |
-   | `AUTH_TRUST_HOST` | `true` |
-   | `AUTH_DEMO_MODE` | `false` |
-   | `NEXT_PUBLIC_AUTH_ENABLED` | `false` |
-   | `NEXT_PUBLIC_REALTIME_URL` | `https://virtual-amu-realtime.fly.dev` (from step 3) |
+Why Clerk rather than rolling our own: verification emails, session revocation,
+device management and bot protection are the parts people underestimate, and
+they are exactly the parts a matrimonial-adjacent community cannot get wrong.
 
-   Do **not** add a `NEXT_PUBLIC_` variable you have not verified — those are
-   inlined into the browser bundle at build time and require a redeploy.
+### 3. Email — Resend
 
-5. Deploy. `apps/web/vercel.json` pins the build command to
-   `prisma generate && next build`, so the Prisma client always matches the
-   schema. It also pins the function region to `bom1` (Mumbai) — keep the Neon
-   database in the same region or every query pays a round trip.
-6. **Settings → Domains** → add your domain and follow the DNS instructions.
+1. **Domains → Add domain**, add the DNS records Resend shows (SPF + DKIM), wait
+   for verification.
+2. **API Keys → Create**, sending permission only.
+3. Use a sender on that domain, e.g.
+   `The Virtual AMU <campus@virtual-amu.org>`.
 
-### 3. Realtime — Fly.io
+The free tier is 3,000/month **and 100/day**. Verification acknowledgements are
+one email per request, so this is comfortable — but do not add a newsletter to
+the same key.
 
-The repository already contains `apps/realtime/Dockerfile` and `fly.toml`.
+Every send is best-effort. A Resend outage logs a warning and the verification
+request is still queued.
+
+### 4. Storage — R2
+
+1. **R2 → Create bucket**, e.g. `amu-memory-wall`.
+2. **Manage R2 API Tokens → Create token**, permission *Object Read & Write*,
+   scoped to that bucket. Save the Access Key ID and Secret Access Key.
+3. Browser uploads are presigned `PUT`s, so the bucket needs a CORS rule:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://your-domain", "http://localhost:3000"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+4. Optional: attach a custom domain to the bucket and set `R2_PUBLIC_HOST` to it.
+   Only the `memories` scope returns a public URL; verification documents are
+   private by design and never get one.
+
+### 5. Deploy the web app — Cloudflare Workers
+
+Next.js on Cloudflare runs on **Workers through OpenNext**, not Pages Functions.
+Pages' `next-on-pages` is in maintenance and forces every dynamic route onto the
+edge runtime, which Prisma and Clerk do not want. `wrangler.jsonc` and
+`open-next.config.ts` are already in `apps/web`.
+
+Measured bundle: **2.08 MiB gzipped**, under the 3 MiB free-plan limit. If it
+crosses 3 MiB later, Workers Paid is $5/month for 10 MiB.
+
+```bash
+cd apps/web
+
+# 1. Build-time public variables. These are inlined by `next build`.
+#    Use .env.production.local — it is gitignored.
+cat > .env.production.local <<'EOF'
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_xxx
+NEXT_PUBLIC_REALTIME_URL=https://virtual-amu-realtime.fly.dev
+EOF
+
+# 2. Runtime secrets.
+pnpm exec wrangler login
+pnpm exec wrangler secret put CLERK_SECRET_KEY
+pnpm exec wrangler secret put DATABASE_URL          # Neon pooled
+pnpm exec wrangler secret put RESEND_API_KEY
+pnpm exec wrangler secret put RESEND_FROM
+pnpm exec wrangler secret put R2_ACCOUNT_ID
+pnpm exec wrangler secret put R2_ACCESS_KEY_ID
+pnpm exec wrangler secret put R2_SECRET_ACCESS_KEY
+pnpm exec wrangler secret put R2_BUCKET
+pnpm exec wrangler secret put R2_PUBLIC_HOST
+
+# 3. Build and ship.
+pnpm deploy
+```
+
+`pnpm deploy` runs `opennextjs-cloudflare build && deploy`. The result is a Worker
+named `virtual-amu` serving `virtual-amu.<subdomain>.workers.dev`.
+
+**Custom domain:** Workers & Pages → `virtual-amu` → Settings → Domains & Routes
+→ Add custom domain. Because DNS is already on Cloudflare, TLS is automatic.
+
+> `wrangler.jsonc` sets `NEXT_PUBLIC_REALTIME_URL` as a runtime `var` too. That is
+> belt-and-braces only: the value the browser actually uses is the one baked in at
+> build time.
+
+**Optional CI deploy:** connect the repository in Workers & Pages, set the root
+directory to `apps/web`, the build command to `pnpm install && pnpm deploy`, and
+add the same variables as build-time environment variables. Manual `wrangler
+deploy` is easier to reason about for the first launch.
+
+### 6. Realtime — Fly.io
+
+Workers cannot hold a Socket.io server: connections are long-lived and stateful.
+Keep this one service on Fly.
 
 ```bash
 fly auth login
 fly launch --no-deploy --copy-config --name virtual-amu-realtime --region bom
 fly secrets set CORS_ORIGIN="https://your-domain"
 fly deploy
-fly status
-curl https://virtual-amu-realtime.fly.dev/health   # {"ok":true,...}
+curl https://virtual-amu-realtime.fly.dev/health
 ```
 
-`fly.toml` keeps `min_machines_running = 1`. Presence lives in memory: a
-suspended machine drops every socket in it and the chat dock empties. One
-`shared-cpu-1x` machine with 512 MB handles this traffic level comfortably.
+`fly.toml` keeps `min_machines_running = 1`. Presence lives in memory: a suspended
+machine drops every socket in it and the chat dock visibly empties.
 
-Add a second machine only when you see more than ~1,500 concurrent sockets. At
-that point set `REDIS_URL` (Upstash free tier) first, or the two machines will
-not share rooms:
+Add a second machine only past ~1,500 concurrent sockets, and set `REDIS_URL`
+first or the two machines will not share rooms.
 
-```bash
-fly secrets set REDIS_URL="rediss://default:...@...upstash.io:6379"
-fly scale count 2
-```
+### 7. Migrate and seed
 
-### 4. Migrate and seed
-
-Run once, from your machine, against the **direct** connection string:
+Run once from your machine against the **direct** connection string:
 
 ```bash
-cd amu-aligs
 export DATABASE_URL="postgresql://...direct.../neondb?sslmode=require"
 
-pnpm --filter @amu/db exec prisma migrate deploy   # creates 19 tables
-pnpm --filter @amu/db seed                          # halls, departments, badges, events
+pnpm --filter @amu/db exec prisma migrate deploy   # 19 tables
+pnpm --filter @amu/db seed
 ```
 
-`migrate deploy` is idempotent — run it again after every pull that adds a
+`migrate deploy` is idempotent — run it again after any pull that adds a
 migration. Never run `db push` against production: it can drop columns.
 
-### 5. Verify
+### 8. Verify
 
 ```bash
 curl -s https://your-domain/api/health | jq
-# "status": "ok", "checks": { "database": true, "auth": true, "realtime": true }
+# "status": "ok",
+# "checks": { "database": true, "identity": true, "email": true,
+#             "storage": true, "realtime": true }
 ```
 
 In a browser:
 
-1. `/campus` renders the isometric map and the HUD at 390 px wide.
-2. Walking into a building opens its room card.
-3. **Two different browsers** (or one normal + one private window) both show the
-   same zone occupancy count. If they do not, `CORS_ORIGIN` is wrong.
-4. Send a chat message in one window; it appears in the other.
-5. `/api/verify` POST while signed out returns **401**, not a write.
+1. `/campus` renders the isometric map at 390 px wide.
+2. `/sign-up` creates an account; the header shows the Clerk avatar.
+3. Signed out, `POST /api/verify` returns **401**. Signed in, it returns **201**
+   and an email arrives.
+4. `/api/uploads/presign` returns a presigned URL; uploading to it succeeds
+   (a CORS failure here means the bucket rule is wrong).
+5. Two browsers in the same zone show the same occupancy count. If not,
+   `CORS_ORIGIN` is wrong.
 
-### 6. First hour after launch
+### 9. First hour
 
-- **Turn demo mode off** if you ever enabled it (`AUTH_DEMO_MODE=false`, then
-  redeploy the web app).
-- Add an uptime monitor on both health endpoints. Better Stack and UptimeRobot
-  are free and will page you before a user does.
-- Watch Fly logs during the first live session: `fly logs`.
-- Confirm Neon's usage page is not climbing from a connection leak.
+- Watch Workers logs: dashboards → Workers → `virtual-amu` → Logs.
+- Watch Fly logs: `fly logs`.
+- Point an uptime monitor at `/api/health` and at the Fly `/health`.
+  Better Stack and UptimeRobot are free.
+- Confirm Resend shows delivered, not bounced — a wrong `RESEND_FROM` domain is
+  the usual first-day failure.
 
 ---
 
 ## Path B — one VPS
 
-When you want a single bill, or managed vendors stop fitting.
-
-**Sizing:** 2 vCPU / 4 GB is generous. 1 vCPU / 2 GB is enough at 500–2,000 MAU.
-Hetzner CX22 (~€4.5/mo) is the usual pick; any KVM provider works.
+When you want a single bill, or managed vendors stop fitting. 1 vCPU / 2 GB is
+enough at this traffic level; Hetzner CX22 (~€4.5/mo) is the usual pick.
 
 ```bash
-# On the server, as a non-root user with Docker installed
-git clone https://github.com/<owner>/amu-aligs.git
-cd amu-aligs
-
-cp .env.production.example .env
-# Set DOMAIN, POSTGRES_PASSWORD, DATABASE_URL, AUTH_SECRET, AUTH_URL,
-# CORS_ORIGIN, NEXT_PUBLIC_REALTIME_URL. Point DNS at the box first so Caddy
-# can obtain a certificate.
-
+git clone https://github.com/<owner>/amu-aligs.git && cd amu-aligs
+cp .env.production.example .env      # fill in DOMAIN, DATABASE_URL, CLERK_*, RESEND_*, R2_*
 docker compose -f docker-compose.prod.yml up -d --build
 
 docker compose -f docker-compose.prod.yml exec web \
@@ -181,11 +245,13 @@ docker compose -f docker-compose.prod.yml exec web \
   pnpm --filter @amu/db seed
 ```
 
-Caddy obtains and renews TLS automatically. It proxies `/socket.io/*` to the
-realtime container on the **same origin**, so there is no CORS surface at all.
+Caddy obtains TLS automatically and proxies `/socket.io/*` to the realtime
+container on the **same origin**, so there is no CORS surface at all.
 
-**Backups are your job on this path.** A nightly `pg_dump` to another machine is
-not optional:
+On this path you can delete the `postgres` and `redis` services from
+`docker-compose.prod.yml` and point `DATABASE_URL`/`REDIS_URL` at Neon and Upstash.
+
+**Backups are your job here.** A nightly `pg_dump` is not optional:
 
 ```bash
 # /etc/cron.daily/amu-backup
@@ -194,26 +260,18 @@ docker compose -f /home/amu/amu-aligs/docker-compose.prod.yml exec -T postgres \
 find /var/backups -name 'amu-*.sql.gz' -mtime +14 -delete
 ```
 
-**Updating:**
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml exec web \
-  pnpm --filter @amu/db exec prisma migrate deploy
-```
-
 ---
 
 ## Releases
 
 | Change | What to do |
 | --- | --- |
-| Content (landmarks, quests, events, jobs) | Commit, push. Path A: Vercel rebuilds. Path B: rebuild web. |
-| Realtime protocol (`packages/shared/src/socket.ts`) | Deploy the realtime service **first**, then web. Old clients keep working because the server tolerates unknown events. |
-| Schema change | Add a migration locally, push, then `prisma migrate deploy` **before** the new web build takes traffic. |
-| Env change | Path A: edit in the dashboard, then **redeploy** — `NEXT_PUBLIC_*` is baked in at build time. Path B: edit `.env`, `up -d`. |
-| Rollback | Path A: Vercel → Deployments → Promote a previous one. Path B: `git checkout <sha> && up -d --build`. |
+| Content (landmarks, quests, events, jobs) | Commit, push, `pnpm deploy` from `apps/web` |
+| Realtime protocol (`packages/shared/src/socket.ts`) | Deploy realtime **first**, then web — old clients keep working |
+| Schema change | Add a migration locally, push, `prisma migrate deploy` **before** the Worker takes traffic |
+| `NEXT_PUBLIC_*` change | Rebuild and redeploy — it is inlined, a runtime change does nothing |
+| Other env change | `wrangler secret put …` (Workers) or `fly secrets set …` (realtime) |
+| Rollback | Workers → Deployments → roll back; Fly → `fly releases` then `fly deploy --image` |
 
 ---
 
@@ -221,30 +279,34 @@ docker compose -f docker-compose.prod.yml exec web \
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `/api/health` → 503, `auth: false` | `AUTH_SECRET` missing on the host | Set it and redeploy |
-| Chat sends but nobody receives | `CORS_ORIGIN` ≠ web origin (trailing slash counts) | `fly secrets set CORS_ORIGIN=...` |
-| App shows "demo presence" in production | `NEXT_PUBLIC_REALTIME_URL` empty at **build** time | Set it, redeploy the web app |
-| `/api/verify` → 500 | Migrations not applied | `prisma migrate deploy` |
-| `/api/verify` → 401 while signed in | `AUTH_URL` does not match the real origin | Correct `AUTH_URL`, redeploy |
-| Vercel build: cannot find `@amu/config` | Root Directory not `apps/web`, or outside-root toggle off | Fix project settings |
-| Prisma: "engine not found" on Vercel | `prisma generate` did not run | Confirm `apps/web/vercel.json` is the build command Vercel used |
+| `/api/health` → 503, `identity: false` | Clerk keys missing on the Worker | `wrangler secret put CLERK_SECRET_KEY` |
+| Header has no sign-in button | Publishable key missing at **build** time | Add to `.env.production.local`, redeploy |
+| Clerk: "publishable key invalid" | Test key in production or wrong app | Use the `pk_live_…` key from the production instance |
+| Chat sends but nobody receives | `CORS_ORIGIN` ≠ web origin | `fly secrets set CORS_ORIGIN=...` |
+| App shows demo presence | `NEXT_PUBLIC_REALTIME_URL` empty at build time | Set it, redeploy |
+| `/api/verify` → 503 | Neon unreachable or migrations not applied | `prisma migrate deploy`, check pooled host |
+| `/api/verify` → 500 on Prisma | `DATABASE_URL` uses the direct host | Switch to the `-pooler` string |
+| Emails never arrive | `RESEND_FROM` domain not verified | Verify the domain, check Resend logs |
+| Upload → CORS error in console | Bucket CORS rule missing `PUT` | Apply the rule in step 4 |
+| Upload → 400 SignatureDoesNotMatch | Client sent a different `Content-Type` | Send exactly the `headers.content-type` returned by the presign route |
+| Worker deploy: "exceeded size limit" | Bundle passed 3 MiB gzipped | Workers Paid ($5/mo) raises it to 10 MiB |
 | Fly machine asleep, sockets drop | `min_machines_running = 0` | It is `1` in `fly.toml`; run `fly deploy` |
-| Neon: "too many connections" | Using the direct string in the app | Use the `-pooler` host |
+| Prisma type errors after upgrade | `@prisma/client` and `@prisma/adapter-neon` majors drifted | Pin both to the same major |
 
 ---
 
 ## Deliberately not enabled at launch
 
-Honest list of what this repository does **not** do yet, so nobody assumes it:
-
-- **Rate limiting.** `/api/verify` requires a session, but a signed-in account
-  can still submit repeatedly. Add Upstash Ratelimit (free tier) before promoting
-  the verification flow publicly.
-- **Moderation queue UI.** Verification requests are written to the database;
-  review them with `pnpm db:studio` until an admin surface exists.
-- **Email.** Nothing sends mail. Verification outcomes are currently manual.
-- **Matrimonials at scale.** The page is a curated demo with no photos and no
-  direct contact — keep it that way until there is a reviewed introduction flow.
+- **Rate limiting.** `/api/verify` requires a session, but a signed-in account can
+  still resubmit. Add Upstash Ratelimit before promoting verification publicly.
+- **Moderation queue UI.** Requests land in the database; review them with
+  `pnpm db:studio` until an admin surface exists.
+- **Outcome emails are not automated.** `sendVerificationDecision()` exists in
+  `apps/web/lib/email.ts` but nothing calls it yet — approving is still manual.
+- **Photo uploads aren't wired into a UI.** The presign route works; the memory
+  wall does not use it yet.
+- **Matrimonials at scale.** Curated demo, no photos, no direct contact. Keep it
+  that way until there is a reviewed introduction flow.
 - **LiveKit.** `/api/livekit/token` returns 501 until keys are configured.
 
 Shipping with these absent is fine. Shipping while pretending they exist is not.

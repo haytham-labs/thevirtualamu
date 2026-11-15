@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { DEPARTMENTS_BY_ID, HALLS_BY_ID } from "@amu/config";
 import { getDb, isDatabaseReachable, queueVerification } from "@amu/db";
-import { auth } from "@/lib/auth";
+import { getViewer } from "@/lib/identity";
+import { sendVerificationReceived } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -52,12 +53,10 @@ export async function POST(request: Request) {
 
   if (!databaseReady) {
     if (process.env.NODE_ENV === "production") {
-      if (process.env.AUTH_DEMO_MODE !== "true") {
-        return NextResponse.json(
-          { error: "Verification queue is unavailable. Try again shortly." },
-          { status: 503 },
-        );
-      }
+      return NextResponse.json(
+        { error: "Verification queue is unavailable. Try again shortly." },
+        { status: 503 },
+      );
     }
     // Local preview: accept the request so the onboarding flow stays walkable.
     return NextResponse.json(
@@ -66,21 +65,14 @@ export async function POST(request: Request) {
         queued: false,
         demo: true,
         message:
-          "Demo mode — request validated but not persisted. Connect Postgres and run `pnpm db:push` to open the review queue.",
+          "Demo mode — request validated but not persisted. Connect Postgres and run `prisma migrate deploy` to open the review queue.",
       },
       { status: 202 },
     );
   }
 
-  let session;
-  try {
-    session = await auth();
-  } catch {
-    session = null;
-  }
-
-  const email = session?.user?.email;
-  if (!session?.user || !email) {
+  const viewer = await getViewer();
+  if (!viewer) {
     return NextResponse.json(
       { error: "Sign in before submitting an AMU verification request." },
       { status: 401 },
@@ -91,12 +83,12 @@ export async function POST(request: Request) {
     const db = await getDb();
 
     const user = await db.user.upsert({
-      where: { email },
-      update: { name: session.user.name ?? undefined },
+      where: { email: viewer.email },
+      update: { name: viewer.name ?? undefined },
       create: {
-        email,
-        name: session.user.name ?? null,
-        image: session.user.image ?? null,
+        email: viewer.email,
+        name: viewer.name ?? null,
+        image: viewer.image ?? null,
       },
       select: { id: true },
     });
@@ -109,6 +101,14 @@ export async function POST(request: Request) {
       departmentId: payload.departmentId,
       batchYear: payload.batchYear,
       documentUrl: payload.documentUrl,
+    });
+
+    // Best effort: a failed acknowledgement must never lose the request.
+    await sendVerificationReceived({
+      to: viewer.email,
+      name: viewer.name,
+      identifier: payload.identifier,
+      requestId: queued.id,
     });
 
     return NextResponse.json(

@@ -10,3 +10,6 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
+  # wrangler's local runtime, used by `pnpm preview` for Cloudflare Workers.
+  workerd: true
+  sharp: true

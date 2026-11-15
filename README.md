@@ -22,7 +22,7 @@ department, mentor a student over chai, and put your city on the Milestone Globe
 | Inter-hall + batch leaderboards across 4 metrics | ✅ Phase 2 |
 | Milestone Globe (25 cities, 6 regions, milestone ticker) | ✅ Phase 2 |
 | Campus events calendar + Strachey Hall Memory Wall | ✅ Phase 2 |
-| Auth.js wiring (Google / LinkedIn / demo) + verification queue API | ✅ Phase 2 |
+| Clerk identity (email + Google/LinkedIn) + verification queue API | ✅ Phase 2 |
 | LiveKit token API (returns 501 until keys are set) | 🧩 Phase 3 scaffold |
 | Multiplayer avatars over WebSockets | 🧩 Phase 3 scaffold |
 | Proximity audio/video, streamed Kennedy stage, reunion hunts | 🗺️ Roadmap |
@@ -94,12 +94,16 @@ amu-aligs/
 │  │  │  └─ site/               header/navigation
 │  │  ├─ game-mechanics/        local XP ledger + quest state
 │  │  ├─ directory-services/    seeded people + filters
-│  │  └─ realtime-comms/        Socket.io client, hook, demo seed
+│  │  ├─ realtime-comms/        Socket.io client, hook, demo seed
+│  │  ├─ lib/                   identity (Clerk), email (Resend), storage (R2)
+│  │  ├─ middleware.ts          Clerk middleware, no-op when unconfigured
+│  │  ├─ wrangler.jsonc         Cloudflare Workers config
+│  │  └─ open-next.config.ts    OpenNext adapter
 │  └─ realtime/                 Socket.io service (Fly.io deployable)
 ├─ packages/
 │  ├─ shared/                   domain types, socket contract, XP math
 │  ├─ config/                   ALL campus content as typed data
-│  ├─ db/                       Prisma schema, lazy client, seed
+│  ├─ db/                       Prisma schema, migrations, Neon adapter, seed
 │  └─ ui/                       small semantic React primitives
 ├─ config/                      source JSON content (landmarks, halls, quests)
 ├─ deploy/Caddyfile             TLS + /socket.io proxy for the VPS stack
@@ -199,24 +203,31 @@ named after landmarks (`central-canteen-table-3`, `kennedy-auditorium`).
 
 ## Identity and verification
 
-- Auth.js v5 (`apps/web/lib/auth.ts`). Google and LinkedIn providers are mounted
-  only when their credentials exist; the credentials provider refuses to issue
-  a session unless `AUTH_DEMO_MODE="true"`.
+- **Clerk** handles signup, sign-in, sessions and social connections
+  (`apps/web/lib/identity.ts`, `apps/web/middleware.ts`). Google and LinkedIn are
+  configured in the Clerk dashboard, so OAuth client secrets never live here.
+- Clerk is optional. Without `CLERK_SECRET_KEY` the app renders in demo mode: the
+  map, directory, quests and boards all work and the onboarding profile stays in
+  this browser. Nothing silently invents a session.
 - `POST /api/verify` accepts an AMU ID / enrolment number / faculty ID plus hall,
-  department and batch. It validates ids against `@amu/config` and writes a
-  `VerificationRequest` with status `PENDING`. With no database it returns a
-  `202` demo response; in production an unavailable database returns `503`.
+  department and batch. It requires a signed-in viewer, validates ids against
+  `@amu/config`, and writes a `VerificationRequest` with status `PENDING`.
+  Signed out → `401`; database unreachable in production → `503`.
 - Verification is **never** a client-side boolean. The directory badge is driven
   by the verified flag on a reviewed request.
+- A Resend acknowledgement is sent when the request is queued. It is best-effort:
+  a mail failure never loses the request.
 
 ### API surface
 
 | Route | Method | Purpose |
 | --- | --- | --- |
-| `/api/auth/[...nextauth]` | GET/POST | Auth.js handlers |
 | `/api/verify` | GET/POST | verification capability + queue a request |
+| `/api/uploads/presign` | GET/POST | R2 upload capability + presigned `PUT` URL |
 | `/api/livekit/token` | GET/POST | capability probe + signed room token |
 | `/api/health` | GET | uptime + integration checks (never secrets) |
+
+Clerk serves its own routes under `/_clerk/*` through `middleware.ts`.
 
 ---
 
@@ -228,29 +239,31 @@ order, verification checks, and a single-VPS fallback.
 
 | Piece | Recommended host | Notes |
 | --- | --- | --- |
-| Web | Vercel | root directory `apps/web`; build runs `pnpm install` → `prisma generate` → `next build` |
+| Web | **Cloudflare Workers** (`apps/web/wrangler.jsonc`, OpenNext) | not Pages: `next-on-pages` is maintenance and forces the edge runtime |
 | Realtime | Fly.io (`fly.toml`, `apps/realtime/Dockerfile`) | health check at `/health`, one machine kept warm |
 | Postgres | Neon (Mumbai for AMU) | `prisma migrate deploy`; pooled URL for the app, direct for migrations |
-| Redis (optional) | Upstash / Railway | enables the Socket.io adapter above one machine |
+| Identity | Clerk | 10k MAU free; social connections configured in their dashboard |
+| Email | Resend | best-effort; a failed send never blocks a request |
+| Storage | Cloudflare R2 | browser → R2 presigned `PUT`, zero egress |
+| Redis (optional) | Upstash | enables the Socket.io adapter above one machine |
 | LiveKit | LiveKit Cloud | Phase 3 proximity rooms |
-| Media | Cloudflare R2 | Memory Wall uploads |
 | Fallback | one VPS | `docker-compose.prod.yml` + Caddy, ~$6/mo |
 
 Realtime:
 
 ```bash
 fly launch --no-deploy --copy-config --name virtual-amu-realtime --region bom
-fly secrets set CORS_ORIGIN="https://your-web-app.vercel.app"
+fly secrets set CORS_ORIGIN="https://your-domain"
 fly secrets set REDIS_URL="redis://…"   # optional, for >1 machine
 fly deploy
 ```
 
-Then set `NEXT_PUBLIC_REALTIME_URL` in Vercel to the Fly URL and redeploy — it is
-inlined at build time, so changing it without a rebuild does nothing.
+Then set `NEXT_PUBLIC_REALTIME_URL` before building the Worker and redeploy — it
+is inlined at build time, so changing it without a rebuild does nothing.
 
 ### Scaling model, in one paragraph
 
-The web app is stateless and scales horizontally on Vercel's edge. The realtime
+The web app is stateless and scales horizontally on Cloudflare's edge. The realtime
 service is the only long-lived process: it holds Socket.io connections and keeps
 zone state in memory. To run more than one instance, set `REDIS_URL` so the
 Redis adapter shares broadcasts; sticky sessions are then only needed per socket
@@ -262,45 +275,51 @@ campus costs nothing extra.
 
 ### Costs
 
-Roughly **$0/month** to run the demo and **$0–25/month** at real small-scale
+Roughly **$0/month** to run the demo and **$0–5/month** at real small-scale
 traffic. The full breakdown, with a free and a self-hosted option for every
 paid piece, is in [Hosting cost](#hosting-cost).
 
 ## Hosting cost
 
-Every piece has a free tier that covers a community project of this size.
+Every piece except the realtime service has a free tier that covers a community
+project of this size.
 
 | Piece | Free option | Paid from | Notes |
 | --- | --- | --- | --- |
-| Web (`apps/web`) | Vercel Hobby | $20/mo Pro | 100 GB bandwidth, 1 concurrent build |
-| Realtime (`apps/realtime`) | Fly.io pay-as-you-go, suspends when idle | ~$3–5/mo | WebSockets need a real process, not serverless |
+| Web (`apps/web`) | Cloudflare Workers — 100k req/day, 3 MiB bundle | $5/mo | Measured bundle: 2.08 MiB gzipped |
+| Realtime (`apps/realtime`) | none that fits | ~$3–5/mo | Socket.io needs a long-lived process; Workers cannot host it |
 | Postgres | Neon Free (0.5 GB) | $19/mo Launch | Only `/api/verify` and `/api/health` use it |
+| Identity | Clerk Free (10k MAU) | $25/mo | Social connections included |
+| Email | Resend Free (3k/mo, 100/day) | $20/mo | Acknowledgements only |
+| Storage | Cloudflare R2 (10 GB, zero egress) | $0.015/GB | Presigned browser uploads |
 | Redis | Upstash Free (10k cmd/day) | $0.20/100k | Optional — only for >1 realtime instance |
 | LiveKit | Cloud free tier | $0.50/1k min | Phase 3 spatial audio |
-| Media | Cloudflare R2 (10 GB free) | $0.015/GB | Zero egress fees |
 | Errors | Sentry Free (5k events) | $26/mo | |
-| DNS | Cloudflare Free | — | |
+| DNS | Cloudflare Free | — | Required for the Worker custom domain |
 
-Free-tier caveats worth knowing: Vercel Hobby is for non-commercial use only, and
-a public community portal with ads, donations or a business model needs Pro.
-Neon Free suspends an idle database and wakes it on the next query, which adds a
-second of latency to the first verification request. Fly bills per machine-second
-and only suspends a machine that receives no traffic, so `auto_stop_machines =
-"suspend"` (already set in `fly.toml`) is what keeps a mostly-idle campus near
-zero. Prices move — confirm them before committing to a plan.
+Free-tier caveats worth knowing: the 3 MiB Worker limit is measured **after**
+gzip, and this app sits at 2.08 MiB — comfortable, but it is the number to watch
+when adding server-side dependencies. Prisma runs through the Neon HTTP driver
+for exactly this reason: the native engine alone would blow the limit. Resend's
+100/day cap, not its 3,000/month, is what binds during a launch spike. Neon Free
+suspends an idle database and wakes it on the next query, adding a second to the
+first verification request of the day. Prices move — confirm them before
+committing to a plan.
 
 ### Self-hosted alternatives, $0 in licence fees
 
 | Paid service | Open source replacement | What you actually pay |
 | --- | --- | --- |
-| Vercel | Next.js `standalone` output on any VPS, or Coolify / Dokploy | A $5/mo VPS |
+| Cloudflare Workers | The same code in `docker-compose.prod.yml` on a VPS | A $5/mo VPS |
 | Fly.io | A VPS running the existing `apps/realtime/Dockerfile` | Same $5/mo VPS |
 | Neon Postgres | PostgreSQL 16 in Docker (`docker-compose.yml`) | Disk and backups |
+| Clerk | Keycloak or Ory Kratos | A service to run and upgrade |
+| Resend | Postal, or Listmonk for bulk | Deliverability work |
 | Upstash Redis | Redis 7 in the same compose file | RAM |
 | LiveKit Cloud | LiveKit server, self-hosted | CPU for the SFU, plus TURN |
 | Cloudflare R2 | MinIO | Disk |
 | Sentry | GlitchTip or Bugsink | RAM |
-| Vercel Analytics | Umami or Plausible CE | RAM |
+| Cloudflare Analytics | Umami or Plausible CE | RAM |
 | GitHub Actions minutes | Self-hosted runner on the same VPS | — |
 
 A single **$5–6/month VPS** (Hetzner CX22, 2 vCPU / 4 GB) runs Postgres, Redis,
@@ -330,6 +349,8 @@ free tiers), and object storage (the egress math never works in your favour).
 | `pnpm build` | builds all apps/packages |
 | `pnpm typecheck` | TypeScript across the workspace |
 | `pnpm db:generate` | Prisma client (required before web typecheck) |
+| `pnpm --filter @amu/web deploy` | build + deploy the Cloudflare Worker |
+| `pnpm --filter @amu/web preview` | run the Worker locally in workerd |
 | `pnpm db:push` / `pnpm db:migrate` | sync schema / create migration |
 | `pnpm db:seed` | halls, departments, quests, events, cities, badges |
 | `pnpm db:studio` | Prisma Studio |

@@ -374,19 +374,19 @@ export function OnboardingWizard() {
                 </p>
               </div>
 
-              {process.env.NEXT_PUBLIC_AUTH_ENABLED === "true" ? (
-                <div className="flex flex-wrap gap-2">
-                  <a href="/api/auth/signin/linkedin?callbackUrl=/onboarding" className="btn btn-ghost btn-sm">
-                    Continue with LinkedIn
-                  </a>
-                  <a href="/api/auth/signin/google?callbackUrl=/onboarding" className="btn btn-ghost btn-sm">
-                    Continue with Google
-                  </a>
+              {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href="/sign-up" className="btn btn-primary btn-sm">
+                    Create your account
+                  </Link>
+                  <Link href="/sign-in" className="btn btn-ghost btn-sm">
+                    Already an Alig? Sign in
+                  </Link>
                 </div>
               ) : (
                 <p className="text-[11px] text-ink-400">
-                  OAuth (LinkedIn / Google) activates when provider keys are configured.
-                  The demo uses a local profile.
+                  Accounts open when Clerk keys are configured. The demo keeps your
+                  profile in this browser only.
                 </p>
               )}
             </>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AccessToken } from "livekit-server-sdk";
-import { auth } from "@/lib/auth";
+import { getViewer } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,17 +57,12 @@ export async function POST(request: Request) {
     );
   }
 
-  let session;
-  try {
-    session = await auth();
-  } catch {
-    session = null;
-  }
+  const viewer = await getViewer();
 
   const identity =
-    session?.user?.email ?? `guest-${globalThis.crypto.randomUUID().slice(0, 8)}`;
+    viewer?.id ?? `guest-${globalThis.crypto.randomUUID().slice(0, 8)}`;
   const displayName =
-    parsed.data.name ?? session?.user?.name ?? "Alig guest";
+    parsed.data.name ?? viewer?.name ?? "Alig guest";
 
   try {
     const token = new AccessToken(

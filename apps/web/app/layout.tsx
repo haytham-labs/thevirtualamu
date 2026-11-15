@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { isIdentityConfigured } from "@/lib/identity";
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +37,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
+  const tree = (
     <html lang="en">
       <body>
         <SiteHeader />
@@ -72,4 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </body>
     </html>
   );
+
+  // Without Clerk keys the app still renders — identity features degrade, the
+  // campus never does.
+  return isIdentityConfigured() ? <ClerkProvider>{tree}</ClerkProvider> : tree;
 }

@@ -16,11 +16,17 @@ coverage
 .env
 .env.local
 .env.*.local
+.env.production
+.env.development
 !.env.example
+!.env.production.example
 
 # ── Hosting platforms ──────────────────────────────────────────
 .vercel
 .fly
+.open-next
+.wrangler
+cloudflare-env.d.ts
 
 # ── Prisma local databases only ────────────────────────────────
 # schema.prisma, migrations/ and migration_lock.toml MUST be committed.

@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { isDatabaseReachable } from "@amu/db";
+import { emailConfigured } from "@/lib/email";
+import { isIdentityConfigured } from "@/lib/identity";
+import { storageConfigured } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,21 +16,20 @@ export async function GET() {
   const database = await isDatabaseReachable();
   const checks = {
     database,
-    auth: Boolean(process.env.AUTH_SECRET),
-    oauth: Boolean(
-      (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) ||
-        (process.env.AUTH_LINKEDIN_ID && process.env.AUTH_LINKEDIN_SECRET),
-    ),
+    identity: isIdentityConfigured(),
+    email: emailConfigured(),
+    storage: storageConfigured(),
     realtime: Boolean(process.env.NEXT_PUBLIC_REALTIME_URL),
     livekit: Boolean(
       process.env.LIVEKIT_API_KEY &&
         process.env.LIVEKIT_API_SECRET &&
         process.env.NEXT_PUBLIC_LIVEKIT_URL,
     ),
-    media: Boolean(process.env.R2_BUCKET && process.env.R2_PUBLIC_HOST),
   };
 
-  const required = checks.auth || process.env.NODE_ENV !== "production";
+  // Identity is the only hard requirement in production: without it nobody can
+  // be verified. Email and storage degrade to "not configured".
+  const required = checks.identity || process.env.NODE_ENV !== "production";
 
   return NextResponse.json(
     {

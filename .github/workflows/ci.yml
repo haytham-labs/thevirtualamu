@@ -16,10 +16,8 @@ permissions:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   TURBO_TELEMETRY_DISABLED: "1"
-  # Ephemeral values that exist only for the build. Real secrets live in
-  # the hosting platform, never in this workflow.
-  AUTH_SECRET: ci-placeholder-secret-ci-placeholder
-  AUTH_DEMO_MODE: "true"
+  # No secrets in CI. The build must succeed with every integration unset —
+  # Clerk, Resend and R2 all degrade to "not configured" at build time.
   DATABASE_URL: ""
 
 jobs:
@@ -51,6 +49,38 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  cloudflare:
+    name: Cloudflare Worker bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: verify
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Build OpenNext worker
+        run: pnpm --filter @amu/web exec opennextjs-cloudflare build
+
+      - name: Check bundle size
+        # Fails the job if the worker exceeds the free-plan limit.
+        run: pnpm --filter @amu/web exec wrangler deploy --dry-run
 
   docker:
     name: Build realtime image

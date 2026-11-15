@@ -1,8 +1,8 @@
 name: Deploy realtime to Fly.io
 
-# Manual only. Configure these repository secrets first:
+# Manual only. Configure this repository secret first:
 #   FLY_API_TOKEN  — from `fly tokens create deploy -a virtual-amu-realtime`
-# The web app deploys through Vercel's Git integration instead of a workflow.
+# The web app deploys to Cloudflare Workers (`pnpm deploy` in apps/web) instead.
 
 on:
   workflow_dispatch:

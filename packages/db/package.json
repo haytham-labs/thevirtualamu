@@ -21,6 +21,8 @@
   },
   "dependencies": {
     "@amu/config": "workspace:*",
+    "@neondatabase/serverless": "^1.2.1",
+    "@prisma/adapter-neon": "^6.19.3",
     "@prisma/client": "^6.8.2"
   },
   "devDependencies": {

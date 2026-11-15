@@ -1,14 +1,27 @@
 import type { PrismaClient, VerificationKind } from "@prisma/client";
 
 /**
- * Prisma clients are expensive and Next.js dev mode re-evaluates modules on
- * every hot reload. Cache on `globalThis` in dev and create lazily in prod so
- * a missing `prisma generate` never breaks the build of unrelated pages.
+ * Prisma runs through a driver adapter, not the native query engine.
+ *
+ * Cloudflare Workers cannot load a native `.node` binary, so the Neon serverless
+ * driver over HTTP/WebSocket replaces Prisma's engine. `@prisma/adapter-neon`
+ * must stay on the same major version as `@prisma/client`.
+ *
+ * Clients are expensive and dev mode re-evaluates modules on every hot reload,
+ * so the instance is cached on `globalThis` outside production and built lazily
+ * so a missing `generate` never breaks the build of unrelated pages.
  */
 
-const globalForPrisma = globalThis as unknown as { amuPrisma?: PrismaClient };
+type PrismaGlobal = { amuPrisma?: PrismaClient };
+
+const globalForPrisma = globalThis as unknown as PrismaGlobal;
 
 let cached: PrismaClient | null = null;
+
+function connectionString(): string | null {
+  const url = process.env.DATABASE_URL;
+  return url && url.length > 0 ? url : null;
+}
 
 export async function getDb(): Promise<PrismaClient> {
   if (cached) return cached;
@@ -17,8 +30,16 @@ export async function getDb(): Promise<PrismaClient> {
     return cached;
   }
 
-  const { PrismaClient } = await import("@prisma/client");
+  const url = connectionString();
+  if (!url) throw new Error("DATABASE_URL is not configured.");
+
+  const [{ PrismaClient }, { PrismaNeon }] = await Promise.all([
+    import("@prisma/client"),
+    import("@prisma/adapter-neon"),
+  ]);
+
   const client = new PrismaClient({
+    adapter: new PrismaNeon({ connectionString: url }),
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 
@@ -31,7 +52,7 @@ export async function getDb(): Promise<PrismaClient> {
 
 /** Cheap readiness probe used by /api/health and the verify route. */
 export async function isDatabaseReachable(): Promise<boolean> {
-  if (!process.env.DATABASE_URL) return false;
+  if (!connectionString()) return false;
   try {
     const db = await getDb();
     await db.$queryRaw`SELECT 1`;

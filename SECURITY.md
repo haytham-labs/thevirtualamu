@@ -35,8 +35,8 @@ This project holds community data, so these are the cases we treat as critical:
 
 - `.env` files are gitignored. Only `.env.example` is committed, with empty
   values.
-- Secrets are configured in the hosting platform (Vercel, Fly.io), never in the
-  repository and never in a workflow file.
+- Secrets are configured in the hosting platform (Cloudflare Workers, Fly.io),
+  never in the repository and never in a workflow file.
 - `GET /api/health` reports integration availability only. It never echoes a
   secret, a token or a connection string.
 - If a secret is committed by accident: rotate it first, then purge history.

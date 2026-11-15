@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { levelForXp } from "@amu/shared";
 import { NAV_ITEMS } from "@/lib/nav";
 import { usePlayer } from "@/game-mechanics/usePlayer";
+import { AuthControl } from "@/components/site/AuthControl";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { profile, xp, hydrated } = usePlayer();
   const level = levelForXp(xp);
+  const identityEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   return (
     <header className="site-header">
@@ -41,6 +43,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-cta">
+          {identityEnabled ? <AuthControl /> : null}
           {hydrated && profile ? (
             <Link href="/onboarding" className="chip" title="Your Alig profile">
               <span aria-hidden>{level.level >= 4 ? "◈" : "✦"}</span>
