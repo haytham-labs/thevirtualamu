@@ -1,10 +1,19 @@
 node_modules
 .next
+out
 dist
 .turbo
 .git
+.github
 .env
 .env.*
 !.env.example
 *.log
 .DS_Store
+
+# Local-only strategy notes and the launch runbook are not part of the image.
+docs
+DEPLOYMENT.md
+CONTRIBUTING.md
+SECURITY.md
+README.md

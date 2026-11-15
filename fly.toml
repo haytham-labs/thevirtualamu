@@ -19,9 +19,11 @@ primary_region = "bom"
 [http_service]
   internal_port = 4001
   force_https = true
+  # Presence is stateful: a suspended machine drops every socket in it, and the
+  # chat dock notices. Keep one machine warm so the campus never feels empty.
   auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
   processes = ["app"]
 
   [[http_service.checks]]

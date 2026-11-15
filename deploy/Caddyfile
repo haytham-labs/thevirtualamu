@@ -1,0 +1,34 @@
+# ── Caddy: one domain, two services ────────────────────────────
+# Socket.io is proxied on the same origin as the web app, so the browser never
+# makes a cross-origin request and CORS cannot break presence or chat.
+#
+# Replace {$DOMAIN} through the DOMAIN variable in .env — Caddy reads the
+# environment of the compose service.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Realtime: WebSocket upgrade must not be buffered.
+	handle /socket.io/* {
+		reverse_proxy realtime:4001
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

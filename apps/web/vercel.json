@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "pnpm --filter @amu/db generate && pnpm --filter @amu/web build",
+  "regions": ["bom1"]
+}

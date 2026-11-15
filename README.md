@@ -102,8 +102,11 @@ amu-aligs/
 │  ├─ db/                       Prisma schema, lazy client, seed
 │  └─ ui/                       small semantic React primitives
 ├─ config/                      source JSON content (landmarks, halls, quests)
+├─ deploy/Caddyfile             TLS + /socket.io proxy for the VPS stack
 ├─ fly.toml                     realtime deployment config
-├─ docker-compose.yml           optional local Postgres + Redis
+├─ docker-compose.yml           local Postgres + Redis for development
+├─ docker-compose.prod.yml      single-VPS production stack (web, realtime, db, redis, caddy)
+├─ DEPLOYMENT.md                launch runbook and env-var matrix
 └─ turbo.json
 ```
 
@@ -219,25 +222,31 @@ named after landmarks (`central-canteen-table-3`, `kennedy-auditorium`).
 
 ## Deployment
 
+**Launching a real community? Follow [DEPLOYMENT.md](DEPLOYMENT.md).** It is a
+step-by-step runbook for 500–2,000 monthly users: exact env vars, migration
+order, verification checks, and a single-VPS fallback.
+
 | Piece | Recommended host | Notes |
 | --- | --- | --- |
-| Web | Vercel | set env vars; build runs `pnpm build` |
-| Realtime | Fly.io (`fly.toml`, `apps/realtime/Dockerfile`) | health check at `/health` |
-| Postgres | Neon / Railway / Supabase | run `prisma migrate deploy` |
-| Redis (optional) | Upstash / Railway | enables the Socket.io adapter |
+| Web | Vercel | root directory `apps/web`; build runs `pnpm install` → `prisma generate` → `next build` |
+| Realtime | Fly.io (`fly.toml`, `apps/realtime/Dockerfile`) | health check at `/health`, one machine kept warm |
+| Postgres | Neon (Mumbai for AMU) | `prisma migrate deploy`; pooled URL for the app, direct for migrations |
+| Redis (optional) | Upstash / Railway | enables the Socket.io adapter above one machine |
 | LiveKit | LiveKit Cloud | Phase 3 proximity rooms |
 | Media | Cloudflare R2 | Memory Wall uploads |
+| Fallback | one VPS | `docker-compose.prod.yml` + Caddy, ~$6/mo |
 
 Realtime:
 
 ```bash
-fly launch --no-deploy --copy-config --name virtual-amu-realtime
+fly launch --no-deploy --copy-config --name virtual-amu-realtime --region bom
 fly secrets set CORS_ORIGIN="https://your-web-app.vercel.app"
 fly secrets set REDIS_URL="redis://…"   # optional, for >1 machine
 fly deploy
 ```
 
-Then set `NEXT_PUBLIC_REALTIME_URL` in Vercel to the Fly URL.
+Then set `NEXT_PUBLIC_REALTIME_URL` in Vercel to the Fly URL and redeploy — it is
+inlined at build time, so changing it without a rebuild does nothing.
 
 ### Scaling model, in one paragraph
 
