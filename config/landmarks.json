@@ -1,0 +1,21 @@
+{
+  "campusMeta": {
+    "institution": "Aligarh Muslim University",
+    "shortName": "AMU",
+    "city": "Aligarh, Uttar Pradesh, India",
+    "established": 1875,
+    "defaultSpawnZone": "bab-e-syed"
+  },
+  "iconicLandmarks": [
+    { "id": "bab-e-syed", "name": "Bab-e-Syed (Main Gate)", "x": 500, "y": 900, "room": "welcome-hub" },
+    { "id": "strachey-hall", "name": "Strachey Hall & Victoria Gate", "x": 500, "y": 550, "room": "town-hall-archive" },
+    { "id": "maulana-azad-library", "name": "Maulana Azad Library", "x": 380, "y": 480, "room": "knowledge-vault" },
+    { "id": "kennedy-auditorium", "name": "Kennedy Auditorium & CEC", "x": 640, "y": 460, "room": "live-stage" },
+    { "id": "duck-point", "name": "Duck Point (Dharna Point)", "x": 450, "y": 620, "room": "open-forum-plaza" },
+    { "id": "university-circle", "name": "University Circle (Chungi)", "x": 750, "y": 780, "room": "quick-match-lounge" },
+    { "id": "sheru-tea-stall", "name": "Sheru Tea Stall", "x": 780, "y": 730, "room": "proximity-chai-tables" },
+    { "id": "shamshad-market", "name": "Shamshad Market", "x": 830, "y": 680, "room": "alumni-marketplace" },
+    { "id": "riding-club", "name": "AMU Riding Club & Athletics", "x": 220, "y": 320, "room": "sports-leaderboard" },
+    { "id": "jama-masjid-amu", "name": "University Jama Masjid", "x": 490, "y": 490, "room": "heritage-zone" }
+  ]
+}

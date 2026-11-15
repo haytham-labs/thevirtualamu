@@ -1,0 +1,35 @@
+name: Deploy realtime to Fly.io
+
+# Manual only. Configure these repository secrets first:
+#   FLY_API_TOKEN  — from `fly tokens create deploy -a virtual-amu-realtime`
+# The web app deploys through Vercel's Git integration instead of a workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Fly.io app name
+        required: true
+        default: virtual-amu-realtime
+
+concurrency:
+  group: deploy-realtime
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: fly deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy
+        run: flyctl deploy --remote-only --config fly.toml --app "${{ inputs.app }}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

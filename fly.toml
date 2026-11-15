@@ -1,0 +1,36 @@
+# Realtime service — Fly.io
+# Keep this file at the repo root so Docker's build context is the monorepo.
+#   fly launch --no-deploy --copy-config --name virtual-amu-realtime
+#   fly deploy
+#   fly secrets set CORS_ORIGIN="https://your-web-app.vercel.app"
+# Optional horizontal scaling (enables the Socket.io Redis adapter):
+#   fly secrets set REDIS_URL="redis://default:...@..."
+app = "virtual-amu-realtime"
+primary_region = "bom"
+
+[build]
+  dockerfile = "apps/realtime/Dockerfile"
+
+[env]
+  PORT = "4001"
+  PROXIMITY_RADIUS = "2.5"
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 4001
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/OWNER/amu-aligs/security/advisories/new
+    about: Report privately. Never open a public issue for a security bug.
+  - name: Question or introduction
+    url: https://github.com/OWNER/amu-aligs/discussions
+    about: Ask about the project, hosting, or contributing.

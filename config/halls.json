@@ -1,0 +1,23 @@
+{
+  "residentialHallsAndNRSC": [
+    { "id": "nrsc", "name": "Non-Resident Students' Centre (NRSC)", "type": "non-resident", "x": 620, "y": 760 },
+    { "id": "sir-syed-north", "name": "Sir Syed Hall (North)", "type": "boys-hall", "x": 460, "y": 510 },
+    { "id": "sir-syed-south", "name": "Sir Syed Hall (South)", "type": "boys-hall", "x": 540, "y": 510 },
+    { "id": "vm-hall", "name": "Viqarul Mulk (VM) Hall", "type": "boys-hall", "x": 420, "y": 420 },
+    { "id": "aftab-hall", "name": "Aftab Hall", "type": "boys-hall", "x": 560, "y": 420 },
+    { "id": "sulaiman-hall", "name": "Sulaiman Hall", "type": "boys-hall", "x": 680, "y": 540 },
+    { "id": "ross-masood-hall", "name": "Ross Masood Hall", "type": "boys-hall", "x": 310, "y": 560 },
+    { "id": "hadi-hasan-hall", "name": "Hadi Hasan Hall", "type": "boys-hall", "x": 280, "y": 630 },
+    { "id": "nadeem-tarin-hall", "name": "Nadeem Tarin Hall", "type": "boys-hall", "x": 720, "y": 340 },
+    { "id": "mohammad-habib-hall", "name": "Mohammad Habib Hall", "type": "boys-hall", "x": 340, "y": 360 },
+    { "id": "allama-iqbal-hall", "name": "Allama Iqbal Hall", "type": "boys-hall", "x": 660, "y": 280 },
+    { "id": "dr-br-ambedkar-hall", "name": "Dr. B.R. Ambedkar Hall", "type": "boys-hall", "x": 790, "y": 420 },
+    { "id": "mohsinul-mulk-hall", "name": "Mohsinul Mulk Hall", "type": "boys-hall", "x": 480, "y": 310 },
+    { "id": "abdullah-hall", "name": "Abdullah Hall", "type": "girls-hall", "x": 210, "y": 740 },
+    { "id": "indira-gandhi-hall", "name": "Indira Gandhi Hall", "type": "girls-hall", "x": 180, "y": 520 },
+    { "id": "sarojini-naidu-hall", "name": "Sarojini Naidu Hall", "type": "girls-hall", "x": 230, "y": 460 },
+    { "id": "begum-sultan-jahan-hall", "name": "Begum Sultan Jahan Hall", "type": "girls-hall", "x": 190, "y": 620 },
+    { "id": "bibi-fatima-hall", "name": "Bibi Fatima Hall", "type": "girls-hall", "x": 260, "y": 240 },
+    { "id": "begum-azeezun-nisa-hall", "name": "Begum Azeezun Nisa Hall", "type": "girls-hall", "x": 150, "y": 380 }
+  ]
+}

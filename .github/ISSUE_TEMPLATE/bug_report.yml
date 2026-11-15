@@ -1,0 +1,62 @@
+name: Bug report
+description: Something on the campus map or a community surface is broken.
+title: "[bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** include AMU ID numbers, phone
+        numbers, or anything from a matrimonial profile. Redact screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /campus
+        2. Walk to Maulana Azad Library
+        3. Click the room card
+        4. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Campus map / isometric engine
+        - Landmark position or appearance
+        - Directory / profiles
+        - Quests, XP or leaderboards
+        - Chat / presence / realtime
+        - Treasure hunt
+        - Events / Memory Wall
+        - Matrimonials
+        - Auth or verification
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: landmark
+    attributes:
+      label: Landmark id (if map related)
+      placeholder: azad-library
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Chrome 131 / macOS 15 / production
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors or network failures
+      render: shell

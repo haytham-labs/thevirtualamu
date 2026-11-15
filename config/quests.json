@@ -1,0 +1,59 @@
+{
+  "secretNodes": [
+    {
+      "id": "treasure-1875-time-capsule",
+      "title": "The 1875 Time Capsule",
+      "hint": "Seek the oldest brick near the Victorian clock tower where Sir Syed once stood.",
+      "x": 505,
+      "y": 545,
+      "radius": 25,
+      "active": true,
+      "xp": 500,
+      "flair": "Golden 1875 Founder Pin"
+    },
+    {
+      "id": "quest-midnight-kulhad",
+      "title": "The Secret Midnight Kulhad Recipe",
+      "hint": "Visit Sheru Tea Stall between 11 PM and 1 AM IST, or click the steaming kettle 5 times.",
+      "x": 782,
+      "y": 728,
+      "radius": 20,
+      "active": true,
+      "xp": 300,
+      "flair": "Chai Connoisseur Badge"
+    },
+    {
+      "id": "treasure-underground-tunnel-map",
+      "title": "The Library-to-Strachey Tunnel Map",
+      "hint": "Inspect the basement archives at the far west corner of Maulana Azad Library.",
+      "x": 365,
+      "y": 475,
+      "radius": 20,
+      "active": true,
+      "xp": 750,
+      "flair": "Vintage Parchment Map Frame"
+    },
+    {
+      "id": "quest-sherwani-tailor-cipher",
+      "title": "The Master Tailor's Sherwani Cipher",
+      "hint": "Solve the batch-year math puzzle left on a brass button in Shamshad Market.",
+      "x": 835,
+      "y": 675,
+      "radius": 20,
+      "active": true,
+      "xp": 600,
+      "flair": "Royal Black Sherwani & Aligarh Pajama"
+    },
+    {
+      "id": "placeholder-seasonal-event-node",
+      "title": "[ADMIN CONFIGURABLE] Seasonal Reunion Treasure",
+      "hint": "Reserved placeholder node for Sir Syed Day (Oct 17) or Annual Alumni Meet hunts.",
+      "x": 452,
+      "y": 618,
+      "radius": 30,
+      "active": false,
+      "xp": 1000,
+      "flair": "Sir Syed Day Special Edition Cap"
+    }
+  ]
+}

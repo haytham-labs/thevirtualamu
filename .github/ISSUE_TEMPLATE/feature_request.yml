@@ -1,0 +1,49 @@
+name: Feature request
+description: Propose a room, a quest, an event, or a mechanic.
+title: "[idea] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Content changes (buildings, quests, events, jobs) are configuration —
+        they rarely need engine work. Say which one you are proposing.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change?
+      options:
+        - New landmark or map fix
+        - New quest / bounty
+        - New event or Memory Wall entry
+        - New job or referral listing
+        - New game mechanic
+        - Community feature (directory, chat, matrimonials)
+        - Platform / infrastructure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve for an Alig?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: If this is content, which file would it live in?
+      placeholder: packages/config/src/campus/landmarks.ts
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Design principles
+      options:
+        - label: Content stays in configuration, not in components.
+        - label: The demo still works with no database and no third-party keys.
+        - label: Any identity claim is reviewed, never inferred.

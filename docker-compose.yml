@@ -1,0 +1,47 @@
+# Optional local services. Everything except Postgres is optional — the demo
+# runs with no containers at all.
+#
+#   docker compose up -d postgres redis
+#   pnpm db:push && pnpm db:seed
+#
+# Then set DATABASE_URL and (optionally) REDIS_URL in your `.env`.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: amu-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: amu_aligs
+    ports:
+      - "5432:5432"
+    volumes:
+      - amu-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d amu_aligs"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Only needed when running more than one realtime instance, so the Socket.io
+  # Redis adapter can broadcast across them.
+  redis:
+    image: redis:7-alpine
+    container_name: amu-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - amu-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  amu-pgdata:
+  amu-redisdata:

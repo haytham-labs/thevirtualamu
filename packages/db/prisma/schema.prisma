@@ -1,0 +1,412 @@
+// The Virtual AMU — relational model.
+// Design notes:
+//  • Halls and departments are seeded from @amu/config, so ids are stable.
+//  • XP is an append-only ledger; leaderboards are aggregates over it.
+//  • Verification is a first-class reviewable request, never a boolean guess.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ALUMNI
+  FACULTY
+  STAFF
+  AFFILIATE
+}
+
+enum HallKind {
+  MEN
+  WOMEN
+  NRSC
+}
+
+enum VerificationKind {
+  ENROLLMENT
+  FACULTY_ID
+  STAFF_ID
+  NRSC
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum QuestCategory {
+  MENTORSHIP
+  REFERRAL
+  MEMORY
+  EVENT
+  STUDY
+}
+
+enum QuestCompletionStatus {
+  ACCEPTED
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum JobType {
+  INTERNSHIP
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum EventKind {
+  TOWN_HALL
+  MUSHAIRA
+  FEST
+  LECTURE
+  REUNION
+  SPORTS
+  CITY_MEET
+  HERITAGE
+}
+
+enum MemoryStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum BadgeTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(STUDENT)
+  headline      String?
+  city          String?
+  country       String?
+  batchYear     Int?
+  verified      Boolean   @default(false)
+  xp            Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  hallId       String?
+  hall         Hall?        @relation(fields: [hallId], references: [id])
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id])
+
+  avatar              Avatar?
+  accounts            Account[]
+  sessions            Session[]
+  verificationRequests VerificationRequest[]
+  questCompletions    QuestCompletion[]
+  xpEntries           XpLedger[]
+  jobPostings         JobPosting[]
+  memories            MemoryPost[]
+  messages            Message[]
+  badges              UserBadge[]
+  eventAttendance     EventAttendance[]
+  hostedMeets         CityMeet[]
+
+  @@index([hallId])
+  @@index([departmentId])
+  @@index([role])
+  @@index([batchYear])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// Stored separately so avatar changes never touch the identity row.
+model Avatar {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  presetId  String
+  config    Json
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Hall {
+  id        String   @id
+  name      String
+  shortName String
+  kind      HallKind
+  color     String
+  vibe      String?
+  blurb     String?
+
+  users     User[]
+  xpEntries XpLedger[]
+
+  @@index([kind])
+}
+
+model Department {
+  id          String @id
+  name        String
+  shortName   String
+  facultyKind String
+  landmarkId  String
+  blurb       String?
+
+  users       User[]
+  xpEntries   XpLedger[]
+  jobPostings JobPosting[]
+
+  @@index([landmarkId])
+  @@index([facultyKind])
+}
+
+/// A human-reviewed claim: "I am an AMU student/faculty/staff/NRSC member".
+model VerificationRequest {
+  id            String             @id @default(cuid())
+  userId        String
+  kind          VerificationKind
+  identifier    String
+  hallId        String?
+  departmentId  String?
+  batchYear     Int?
+  documentUrl   String?
+  status        VerificationStatus @default(PENDING)
+  reviewerNote  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status])
+}
+
+model Quest {
+  id            String        @id
+  category      QuestCategory
+  title         String
+  blurb         String
+  xp            Int
+  effortMinutes Int
+  repeatable    Boolean       @default(false)
+  cadence       String        @default("once")
+  verification  String        @default("auto")
+  landmarkId    String
+  active        Boolean       @default(true)
+
+  completions QuestCompletion[]
+}
+
+model QuestCompletion {
+  id         String                @id @default(cuid())
+  questId    String
+  userId     String
+  status     QuestCompletionStatus @default(ACCEPTED)
+  proofUrl   String?
+  xpAwarded  Int                   @default(0)
+  note       String?
+  createdAt  DateTime              @default(now())
+  completedAt DateTime?
+
+  quest      Quest       @relation(fields: [questId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  xpEntry    XpLedger?
+
+  @@index([userId, status])
+  @@index([questId])
+}
+
+/// Append-only XP audit trail. Never update a row; write a new one.
+model XpLedger {
+  id                String   @id @default(cuid())
+  userId            String
+  hallId            String?
+  departmentId      String?
+  amount            Int
+  reason            String
+  refType           String?
+  refId             String?
+  questCompletionId String?  @unique
+  createdAt         DateTime @default(now())
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hall            Hall?            @relation(fields: [hallId], references: [id])
+  department      Department?      @relation(fields: [departmentId], references: [id])
+  questCompletion QuestCompletion? @relation(fields: [questCompletionId], references: [id])
+
+  @@index([hallId, createdAt])
+  @@index([departmentId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model JobPosting {
+  id           String   @id @default(cuid())
+  authorId     String
+  departmentId String?
+  title        String
+  company      String
+  location     String
+  type         JobType
+  blurb        String
+  referral     Boolean  @default(false)
+  xpReward     Int      @default(150)
+  closesAt     DateTime?
+  createdAt    DateTime @default(now())
+
+  author     User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id])
+
+  @@index([departmentId])
+  @@index([createdAt])
+  @@index([type])
+}
+
+/// landmarkId references @amu/config ids — intentionally not a FK, because
+/// campus content is versioned in code, not in the database.
+model MemoryPost {
+  id         String       @id @default(cuid())
+  authorId   String
+  landmarkId String
+  title      String
+  caption    String
+  mediaUrl   String?
+  year       Int?
+  medium     String       @default("story")
+  status     MemoryStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([landmarkId, status])
+  @@index([status, createdAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  userId    String?
+  zoneId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([zoneId, createdAt])
+}
+
+model Event {
+  id          String    @id
+  title       String
+  kind        EventKind
+  landmarkId  String
+  startsAt    DateTime
+  endsAt      DateTime
+  description String
+  capacity    Int       @default(100)
+  streaming   Boolean   @default(false)
+
+  attendance EventAttendance[]
+  meets      CityMeet[]
+
+  @@index([startsAt])
+  @@index([landmarkId])
+}
+
+model EventAttendance {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+model Badge {
+  id          String    @id
+  label       String
+  description String
+  glyph       String
+  tier        BadgeTier @default(BRONZE)
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+}
+
+model CityMeet {
+  id        String   @id @default(cuid())
+  city      String
+  country   String
+  lat       Float
+  lon       Float
+  hostId    String
+  eventId   String?
+  startsAt  DateTime
+  createdAt DateTime @default(now())
+
+  host  User   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  event Event? @relation(fields: [eventId], references: [id])
+
+  @@index([city])
+  @@index([startsAt])
+}

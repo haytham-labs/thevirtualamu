@@ -1,0 +1,27 @@
+{
+  "academicFacultiesAndColleges": [
+    { "id": "zhcet", "name": "Zakir Husain College of Engineering & Technology (ZHCET)", "x": 760, "y": 520 },
+    { "id": "jnmch", "name": "Jawaharlal Nehru Medical College & Hospital (JNMCH)", "x": 880, "y": 280 },
+    { "id": "dr-za-dental", "name": "Dr. Ziauddin Ahmad Dental College", "x": 850, "y": 340 },
+    { "id": "womens-college", "name": "Women's College", "x": 240, "y": 780 },
+    { "id": "faculty-arts", "name": "Faculty of Arts", "x": 440, "y": 680 },
+    { "id": "faculty-social-sciences", "name": "Faculty of Social Sciences", "x": 490, "y": 720 },
+    { "id": "faculty-science", "name": "Faculty of Science", "x": 580, "y": 630 },
+    { "id": "faculty-life-sciences", "name": "Faculty of Life Sciences", "x": 630, "y": 590 },
+    { "id": "faculty-commerce", "name": "Faculty of Commerce", "x": 550, "y": 740 },
+    { "id": "faculty-law", "name": "Faculty of Law", "x": 380, "y": 740 },
+    { "id": "faculty-management", "name": "Faculty of Management Studies & Research (FMSR)", "x": 690, "y": 640 },
+    { "id": "faculty-theology", "name": "Faculty of Theology", "x": 410, "y": 540 },
+    { "id": "faculty-agricultural-sciences", "name": "Faculty of Agricultural Sciences", "x": 310, "y": 690 },
+    { "id": "ajmal-khan-tibbiya", "name": "Ajmal Khan Tibbiya College (Unani Medicine)", "x": 820, "y": 480 },
+    { "id": "university-polytechnic", "name": "University Polytechnic", "x": 810, "y": 580 }
+  ],
+  "amuSchools": [
+    { "id": "sts-school", "name": "Syedna Tahir Saifuddin (STS) School / Minto Circle", "x": 330, "y": 820 },
+    { "id": "amu-girls-school", "name": "AMU Girls' School", "x": 160, "y": 790 },
+    { "id": "syed-hamid-senior-secondary", "name": "Saiyyid Hamid Senior Secondary School (Boys)", "x": 600, "y": 840 },
+    { "id": "senior-secondary-girls", "name": "Senior Secondary School (Girls)", "x": 200, "y": 840 },
+    { "id": "amu-city-school", "name": "AMU City School", "x": 420, "y": 860 },
+    { "id": "abdullah-school", "name": "Abdullah School", "x": 260, "y": 720 }
+  ]
+}
