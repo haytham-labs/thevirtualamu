@@ -179,7 +179,7 @@ export class CampusScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const b = this.worldBounds();
     cam.setBounds(b.minX - 320, b.minY - 320, b.maxX - b.minX + 640, b.maxY - b.minY + 640);
-    const startZoom = this.scale.width < 700 ? 0.6 : 0.52;
+    const startZoom = this.scale.width < 700 ? 0.58 : 0.46;
     cam.setZoom(startZoom);
     cam.centerOn(spawn.x, spawn.y - 80);
     cam.setBackgroundColor("#141b11");
@@ -190,7 +190,7 @@ export class CampusScene extends Phaser.Scene {
     this.introPlayed = true;
     const cam = this.cameras.main;
     const core = isoToScreen(24, 48);
-    const targetZoom = this.scale.width < 700 ? 0.56 : 0.58;
+    const targetZoom = this.scale.width < 700 ? 0.52 : 0.5;
     cam.pan(core.x, core.y, 1500, "Sine.easeInOut");
     cam.zoomTo(targetZoom, 1500, "Sine.easeInOut");
   }
@@ -204,7 +204,7 @@ export class CampusScene extends Phaser.Scene {
     const inspectId = this.lastHover ?? this.currentZone;
 
     // Secret markers keep a readable size while zooming, like the labels.
-    const markerScale = Phaser.Math.Clamp(0.72 / zoom, 1, 2.4);
+    const markerScale = Phaser.Math.Clamp(0.95 / zoom, 1, 2.4);
     for (const marker of this.secretMarkers.values()) {
       marker.container.setScale(markerScale);
     }
@@ -220,10 +220,6 @@ export class CampusScene extends Phaser.Scene {
     }
 
     const candidates: LabelBox[] = [];
-    // Keep names clear of the in-canvas HUD strips, in screen pixels.
-    const topInset = 64 / zoom;
-    const bottomInset = 80 / zoom;
-    const sideInset = 8 / zoom;
     for (const handles of this.buildings.values()) {
       const inspected = handles.landmark.id === inspectId;
       const buildingInView =
@@ -231,18 +227,22 @@ export class CampusScene extends Phaser.Scene {
         handles.screen.x < view.right + 160 &&
         handles.screen.y > view.y - 220 &&
         handles.screen.y < view.bottom + 160;
-      const visible = inspected || (zoom >= 0.3 && buildingInView);
+      const visible = inspected || (zoom >= 0.28 && buildingInView);
       if (!visible) {
         handles.label.setVisible(false);
         continue;
       }
 
-      const scale = Phaser.Math.Clamp(0.72 / zoom, 1, 2.4);
-      // Labels sit on the roof centre. Keep them inside the viewport — if a
-      // name would be clipped, hide it rather than pinning it to the edge.
+      const scale = Phaser.Math.Clamp(0.95 / zoom, 1, 3.6);
+      // Labels sit on the roof centre. Keep them inside the viewport and clear
+      // of the in-canvas HUD strips — if a name would be clipped, hide it
+      // rather than pinning it to the edge.
       const halfLabelW = (handles.label.width * scale) / 2;
       const labelH = handles.label.height * scale;
       const halfLabelH = labelH / 2;
+      const topInset = 64 / zoom;
+      const bottomInset = 80 / zoom;
+      const sideInset = 8 / zoom;
       const naturalX = handles.labelAnchor.x;
       const naturalY = handles.labelAnchor.y;
       const fits =
@@ -279,38 +279,26 @@ export class CampusScene extends Phaser.Scene {
       });
     }
 
-    // Greedy de-clutter with a nudge pass: the biggest / selected names win,
-    // and a name that would collide steps up or down before it gives up and
-    // hides. Pure hiding made neighbouring halls vanish for no reason.
+    // Greedy de-clutter: the biggest / selected names win, and smaller halls
+    // that would collide with them step aside instead of overprinting.
     candidates.sort((a, b) => b.priority - a.priority);
     const placed: { x1: number; y1: number; x2: number; y2: number }[] = [];
-    const pad = 10 / zoom;
+    const pad = 3 / zoom;
     for (const c of candidates) {
-      const minY = view.y + topInset + c.h / 2;
-      const maxY = view.bottom - bottomInset - c.h / 2;
-      const offsets = [0, -1.25 * c.h, 1.25 * c.h, -2.5 * c.h, 2.5 * c.h];
-      let settled: { x: number; y: number } | null = null;
-      for (const offset of offsets) {
-        const x = c.x;
-        const y = Phaser.Math.Clamp(c.y + offset, minY, maxY);
-        const x1 = x - c.w / 2;
-        const x2 = x + c.w / 2;
-        const y1 = y - c.h / 2;
-        const y2 = y + c.h / 2;
-        const collides = placed.some(
-          (p) => x1 < p.x2 + pad && x2 > p.x1 - pad && y1 < p.y2 + pad && y2 > p.y1 - pad,
-        );
-        if (collides) continue;
-        settled = { x, y };
-        placed.push({ x1, y1, x2, y2 });
-        break;
-      }
-      if (!settled) {
+      const x1 = c.x - c.w / 2;
+      const x2 = c.x + c.w / 2;
+      const y1 = c.y - c.h / 2;
+      const y2 = c.y + c.h / 2;
+      const collides = placed.some(
+        (p) => x1 < p.x2 + pad && x2 > p.x1 - pad && y1 < p.y2 + pad && y2 > p.y1 - pad,
+      );
+      if (collides) {
         c.handles.label.setVisible(false);
         continue;
       }
+      placed.push({ x1, y1, x2, y2 });
       c.handles.label.setVisible(true).setScale(c.scale);
-      c.handles.label.setPosition(settled.x, settled.y);
+      c.handles.label.setPosition(c.x, c.y);
     }
   }
 

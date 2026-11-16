@@ -31,16 +31,11 @@ const TREE_TONE: Record<string, number> = {
   autumn: 0x8a6a2e,
 };
 
-/**
- * Context buildings are deliberately quiet. They exist to give the campus a
- * town around it, not to compete with the named landmarks in `building.ts`,
- * which are drawn brighter and with real facade detail.
- */
 const BUILDING_TONES = [
-  { wall: 0x6b4a3c, dark: 0x4b3229, roof: 0x6d5942 },
-  { wall: 0x6d5e48, dark: 0x4c4132, roof: 0x796a51 },
-  { wall: 0x4b483f, dark: 0x34322b, roof: 0x555146 },
-  { wall: 0x56372d, dark: 0x3b251e, roof: 0x404a36 },
+  { wall: 0x7f4436, dark: 0x5c3029, roof: 0xcdb08c },
+  { wall: 0x9c8268, dark: 0x75604c, roof: 0xd8c3a4 },
+  { wall: 0x5b564e, dark: 0x413d37, roof: 0x9c9282 },
+  { wall: 0x6e3a2d, dark: 0x4d281f, roof: 0x3f5c3a },
 ] as const;
 
 function flatPoints(flat: number[]): Point[] {
@@ -65,51 +60,6 @@ function polygonBounds(points: Point[]) {
   return { minX, minY, maxX, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
 }
 
-/**
- * Draw a polyline with round joins and caps.
- *
- * Phaser's `strokePoints` uses the canvas default miter join, which throws a
- * long triangular spike at every sharp OSM vertex — the main reason the road
- * network used to look torn. Segment-by-segment plus a disc at each sharp
- * vertex removes the spikes without flooding the layer with fills.
- */
-function strokePolyline(
-  g: Phaser.GameObjects.Graphics,
-  points: Point[],
-  width: number,
-  color: number,
-  alpha: number,
-): void {
-  if (points.length < 2 || width <= 0) return;
-  g.lineStyle(width, color, alpha);
-  for (let i = 1; i < points.length; i += 1) {
-    g.lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
-  }
-
-  // Round caps at the ends, and a disc only where the path turns sharply.
-  // Smoothing every vertex of every OSM way would add thousands of needless
-  // fills to a static layer.
-  g.fillStyle(color, alpha);
-  const radius = width / 2;
-  g.fillCircle(points[0].x, points[0].y, radius);
-  g.fillCircle(points[points.length - 1].x, points[points.length - 1].y, radius);
-  for (let i = 1; i < points.length - 1; i += 1) {
-    const a = points[i - 1];
-    const b = points[i];
-    const c = points[i + 1];
-    const v1x = b.x - a.x;
-    const v1y = b.y - a.y;
-    const v2x = c.x - b.x;
-    const v2y = c.y - b.y;
-    const denom = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
-    if (denom === 0) continue;
-    const cos = (v1x * v2x + v1y * v2y) / denom;
-    if (cos < 0.86) {
-      g.fillCircle(b.x, b.y, radius);
-    }
-  }
-}
-
 /** A blocky isometric prism for an OSM footprint. */
 function prism(g: Phaser.GameObjects.Graphics, building: OsmBuilding): void {
   const points = flatPoints(building.p);
@@ -119,7 +69,7 @@ function prism(g: Phaser.GameObjects.Graphics, building: OsmBuilding): void {
   const b = polygonBounds(points);
 
   // Ground shadow, offset to suggest late-afternoon sun.
-  g.fillStyle(0x070c06, 0.22);
+  g.fillStyle(0x070c06, 0.28);
   g.fillPoints(
     points.map((p) => ({ x: p.x + 5, y: p.y + 5 })),
     true,
@@ -149,11 +99,11 @@ function prism(g: Phaser.GameObjects.Graphics, building: OsmBuilding): void {
   const roof = points.map((p) => ({ x: p.x, y: p.y - H }));
   g.fillStyle(tone.roof, 1);
   g.fillPoints(roof, true);
-  g.lineStyle(1, 0x1d1913, 0.4);
+  g.lineStyle(1, 0x2f271f, 0.35);
   g.strokePoints(roof, true);
 
   // A slim parapet makes the roof read at low zoom.
-  g.lineStyle(1.2, 0xdcc9ab, 0.1);
+  g.lineStyle(1.5, 0xf5e7d8, 0.16);
   g.strokePoints(roof, true);
 
   // Small roof detail: water tanks / stairwells on larger buildings.
@@ -195,23 +145,28 @@ function drawRoad(g: Phaser.GameObjects.Graphics, road: OsmRoad): void {
   const points = flatPoints(road.p);
   if (points.length < 2) return;
 
-  // Hierarchy, not decoration: only the campus arterials get the wide, warm
-  // stone surface. Sideroads and footpaths recede so the eye lands on the
-  // buildings instead of on the network that connects them.
   if (road.k === 0) {
-    strokePolyline(g, points, road.w + 6, COLORS.pathEdge, 0.4);
-    strokePolyline(g, points, road.w, COLORS.pathStone, 0.72);
-    strokePolyline(g, points, Math.max(2, road.w * 0.06), COLORS.pathShine, 0.16);
+    g.lineStyle(road.w + 7, COLORS.pathEdge, 0.42);
+    g.strokePoints(points, false);
+    g.lineStyle(road.w, COLORS.pathStone, 0.87);
+    g.strokePoints(points, false);
+    g.lineStyle(Math.max(2, road.w * 0.07), COLORS.pathShine, 0.22);
+    g.strokePoints(points, false);
     return;
   }
 
   if (road.k === 1) {
-    strokePolyline(g, points, road.w + 2, COLORS.pathEdge, 0.2);
-    strokePolyline(g, points, Math.max(3, road.w * 0.86), COLORS.path, 0.42);
+    g.lineStyle(road.w + 3, COLORS.pathEdge, 0.3);
+    g.strokePoints(points, false);
+    g.lineStyle(road.w, COLORS.path, 0.72);
+    g.strokePoints(points, false);
     return;
   }
 
-  strokePolyline(g, points, Math.max(2, road.w * 0.55), 0xb09a72, 0.16);
+  g.lineStyle(road.w + 2, 0x9f8a68, 0.22);
+  g.strokePoints(points, false);
+  g.lineStyle(road.w, 0xc4ad86, 0.5);
+  g.strokePoints(points, false);
 }
 
 function drawLabel(
@@ -246,15 +201,6 @@ function drawLabel(
     .setResolution(2);
 }
 
-/** Deterministic 0..1 generator so the ground texture is identical every load. */
-function makeRandom(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
 /** Static ground layer: real OSM greens, roads, footpaths and district labels. */
 export function drawGround(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics().setDepth(-1000);
@@ -280,21 +226,6 @@ export function drawGround(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
     g.lineBetween(a.x, a.y, b.x, b.y);
   }
 
-  // Broad mottling under everything. Flat fills read as a painted backdrop;
-  // a hundred soft patches of slightly different green read as ground.
-  const random = makeRandom(0x5eed);
-  const PATCHES = 150;
-  for (let i = 0; i < PATCHES; i += 1) {
-    const point = isoToScreen(
-      random() * GRID.width,
-      random() * GRID.height,
-    );
-    const dry = random() > 0.72;
-    const rx = 26 + random() * 58;
-    g.fillStyle(dry ? COLORS.lawnDry : COLORS.lawnDark, dry ? 0.07 : 0.1);
-    g.fillEllipse(point.x, point.y, rx, rx * (0.32 + random() * 0.16));
-  }
-
   // Real parks, playing fields and water bodies.
   for (const green of OSM_GREENS) drawGreen(g, green);
 
@@ -314,53 +245,19 @@ export function drawGround(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
     const a = isoToScreen(path.from.x, path.from.y);
     const b = isoToScreen(path.to.x, path.to.y);
     const width = path.width ?? 24;
-    const segment = [a, b];
-    strokePolyline(g, segment, width + 7, COLORS.pathEdge, 0.5);
-    strokePolyline(
-      g,
-      segment,
-      width,
-      path.tone === "stone" ? COLORS.pathStone : COLORS.path,
-      0.95,
-    );
+    g.lineStyle(width + 7, COLORS.pathEdge, 0.5);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+    g.lineStyle(width, path.tone === "stone" ? COLORS.pathStone : COLORS.path, 0.95);
+    g.lineBetween(a.x, a.y, b.x, b.y);
   }
 
-  // Strachey forecourt. Paving rings stop a large light diamond from reading
-  // as a hole cut in the lawn.
+  // Strachey forecourt.
   const plaza = isoToScreen(PLAZA.x, PLAZA.y);
   const plazaExtents = footprintExtents(PLAZA.w, PLAZA.h);
-  const plazaOutline = diamondPoints(
-    plaza.x,
-    plaza.y,
-    plazaExtents.halfW,
-    plazaExtents.halfH,
-  );
-  g.fillStyle(COLORS.plaza, 0.92);
-  g.fillPoints(plazaOutline, true);
-  g.lineStyle(2, COLORS.plazaEdge, 0.6);
-  g.strokePoints(plazaOutline, true);
-  for (const inset of [0.82, 0.62, 0.4]) {
-    g.lineStyle(1.2, COLORS.plazaEdge, 0.22);
-    g.strokePoints(
-      diamondPoints(
-        plaza.x,
-        plaza.y,
-        plazaExtents.halfW * inset,
-        plazaExtents.halfH * inset,
-      ),
-      true,
-    );
-  }
-  g.lineStyle(1, COLORS.plazaEdge, 0.16);
-  for (let i = 0; i < 12; i += 1) {
-    const angle = (i / 12) * Math.PI * 2;
-    g.lineBetween(
-      plaza.x + Math.cos(angle) * plazaExtents.halfW * 0.42,
-      plaza.y + Math.sin(angle) * plazaExtents.halfH * 0.42,
-      plaza.x + Math.cos(angle) * plazaExtents.halfW * 0.8,
-      plaza.y + Math.sin(angle) * plazaExtents.halfH * 0.8,
-    );
-  }
+  g.fillStyle(COLORS.plaza, 0.95);
+  g.fillPoints(diamondPoints(plaza.x, plaza.y, plazaExtents.halfW, plazaExtents.halfH), true);
+  g.lineStyle(2, COLORS.plazaEdge, 0.7);
+  g.strokePoints(diamondPoints(plaza.x, plaza.y, plazaExtents.halfW, plazaExtents.halfH), true);
 
   // Library forecourt fountain.
   for (const fountain of FOUNTAINS) {
@@ -413,26 +310,26 @@ export function drawCampusBuildings(scene: Phaser.Scene): Phaser.GameObjects.Gra
 export function drawMapLabels(scene: Phaser.Scene): void {
   for (const district of DISTRICTS) {
     drawLabel(scene, district.label.toUpperCase(), district.x, district.y, {
-      size: 17,
+      size: 24,
       color:
         district.tone === "gold"
           ? "#f0dca8"
           : district.tone === "green"
             ? "#cfe0b4"
             : "#eadbc2",
-      alpha: 0.2,
-      letterSpacing: 6,
+      alpha: 0.38,
+      letterSpacing: 4,
       depth: -950,
     });
   }
 
   for (const road of ROAD_LABELS) {
     drawLabel(scene, road.label.toUpperCase(), road.x, road.y, {
-      size: 11,
+      size: 13,
       color: "#f5e7d8",
-      alpha: 0.26,
+      alpha: 0.34,
       angle: road.angle,
-      letterSpacing: 2.5,
+      letterSpacing: 2,
       depth: -940,
     });
   }
@@ -477,12 +374,10 @@ export function drawTree(scene: Phaser.Scene, tree: OsmTree | { x: number; y: nu
   g.fillCircle(0, -38 * scale, 18 * scale);
   g.fillCircle(-12 * scale, -30 * scale, 12 * scale);
   g.fillCircle(11 * scale, -29 * scale, 13 * scale);
-  // Sun sits high and to the right across the whole map, so canopy highlights
-  // and shade follow the buildings.
-  g.fillStyle(0xffffff, 0.08);
-  g.fillCircle(5 * scale, -44 * scale, 8 * scale);
-  g.fillStyle(0x000000, 0.08);
-  g.fillCircle(-7 * scale, -26 * scale, 10 * scale);
+  g.fillStyle(0xffffff, 0.07);
+  g.fillCircle(-4 * scale, -42 * scale, 8 * scale);
+  g.fillStyle(0x000000, 0.06);
+  g.fillCircle(6 * scale, -26 * scale, 10 * scale);
 
   container.add(g);
   return container;
