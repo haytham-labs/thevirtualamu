@@ -65,6 +65,51 @@ function polygonBounds(points: Point[]) {
   return { minX, minY, maxX, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
 }
 
+/**
+ * Draw a polyline with round joins and caps.
+ *
+ * Phaser's `strokePoints` uses the canvas default miter join, which throws a
+ * long triangular spike at every sharp OSM vertex — the main reason the road
+ * network used to look torn. Segment-by-segment plus a disc at each sharp
+ * vertex removes the spikes without flooding the layer with fills.
+ */
+function strokePolyline(
+  g: Phaser.GameObjects.Graphics,
+  points: Point[],
+  width: number,
+  color: number,
+  alpha: number,
+): void {
+  if (points.length < 2 || width <= 0) return;
+  g.lineStyle(width, color, alpha);
+  for (let i = 1; i < points.length; i += 1) {
+    g.lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+  }
+
+  // Round caps at the ends, and a disc only where the path turns sharply.
+  // Smoothing every vertex of every OSM way would add thousands of needless
+  // fills to a static layer.
+  g.fillStyle(color, alpha);
+  const radius = width / 2;
+  g.fillCircle(points[0].x, points[0].y, radius);
+  g.fillCircle(points[points.length - 1].x, points[points.length - 1].y, radius);
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const a = points[i - 1];
+    const b = points[i];
+    const c = points[i + 1];
+    const v1x = b.x - a.x;
+    const v1y = b.y - a.y;
+    const v2x = c.x - b.x;
+    const v2y = c.y - b.y;
+    const denom = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+    if (denom === 0) continue;
+    const cos = (v1x * v2x + v1y * v2y) / denom;
+    if (cos < 0.86) {
+      g.fillCircle(b.x, b.y, radius);
+    }
+  }
+}
+
 /** A blocky isometric prism for an OSM footprint. */
 function prism(g: Phaser.GameObjects.Graphics, building: OsmBuilding): void {
   const points = flatPoints(building.p);
@@ -154,25 +199,19 @@ function drawRoad(g: Phaser.GameObjects.Graphics, road: OsmRoad): void {
   // stone surface. Sideroads and footpaths recede so the eye lands on the
   // buildings instead of on the network that connects them.
   if (road.k === 0) {
-    g.lineStyle(road.w + 6, COLORS.pathEdge, 0.4);
-    g.strokePoints(points, false);
-    g.lineStyle(road.w, COLORS.pathStone, 0.72);
-    g.strokePoints(points, false);
-    g.lineStyle(Math.max(2, road.w * 0.06), COLORS.pathShine, 0.16);
-    g.strokePoints(points, false);
+    strokePolyline(g, points, road.w + 6, COLORS.pathEdge, 0.4);
+    strokePolyline(g, points, road.w, COLORS.pathStone, 0.72);
+    strokePolyline(g, points, Math.max(2, road.w * 0.06), COLORS.pathShine, 0.16);
     return;
   }
 
   if (road.k === 1) {
-    g.lineStyle(road.w + 2, COLORS.pathEdge, 0.2);
-    g.strokePoints(points, false);
-    g.lineStyle(Math.max(3, road.w * 0.86), COLORS.path, 0.42);
-    g.strokePoints(points, false);
+    strokePolyline(g, points, road.w + 2, COLORS.pathEdge, 0.2);
+    strokePolyline(g, points, Math.max(3, road.w * 0.86), COLORS.path, 0.42);
     return;
   }
 
-  g.lineStyle(Math.max(2, road.w * 0.55), 0xb09a72, 0.16);
-  g.strokePoints(points, false);
+  strokePolyline(g, points, Math.max(2, road.w * 0.55), 0xb09a72, 0.16);
 }
 
 function drawLabel(
@@ -275,10 +314,15 @@ export function drawGround(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
     const a = isoToScreen(path.from.x, path.from.y);
     const b = isoToScreen(path.to.x, path.to.y);
     const width = path.width ?? 24;
-    g.lineStyle(width + 7, COLORS.pathEdge, 0.5);
-    g.lineBetween(a.x, a.y, b.x, b.y);
-    g.lineStyle(width, path.tone === "stone" ? COLORS.pathStone : COLORS.path, 0.95);
-    g.lineBetween(a.x, a.y, b.x, b.y);
+    const segment = [a, b];
+    strokePolyline(g, segment, width + 7, COLORS.pathEdge, 0.5);
+    strokePolyline(
+      g,
+      segment,
+      width,
+      path.tone === "stone" ? COLORS.pathStone : COLORS.path,
+      0.95,
+    );
   }
 
   // Strachey forecourt. Paving rings stop a large light diamond from reading

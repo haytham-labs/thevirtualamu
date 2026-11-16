@@ -572,7 +572,7 @@ export function OnboardingWizard() {
                   />
                 </div>
 
-                <div className="customiser-group customiser-three">
+                <div className="customiser-group">
                   <ColourField
                     label="Pajama"
                     options={PAJAMA_COLOURS}
