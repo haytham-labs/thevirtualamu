@@ -2,7 +2,7 @@
 # Keep this file at the repo root so Docker's build context is the monorepo.
 #   fly launch --no-deploy --copy-config --name virtual-amu-realtime
 #   fly deploy
-#   fly secrets set CORS_ORIGIN="https://your-web-app.vercel.app"
+#   fly secrets set CORS_ORIGIN="https://your-web-app.example.org"
 # Optional horizontal scaling (enables the Socket.io Redis adapter):
 #   fly secrets set REDIS_URL="redis://default:...@..."
 app = "virtual-amu-realtime"
