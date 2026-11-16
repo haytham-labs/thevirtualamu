@@ -73,46 +73,19 @@ export default function HomePage() {
 
           <div className="relative">
             <div className="hero-map-frame" aria-hidden>
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(111,148,85,0.28),transparent_65%)]" />
-              <div className="hero-map-grid" />
-              <div
-                className="hero-building"
-                style={{ left: "22%", top: "30%", width: "17%", height: "12%" }}
+              {/* A real still of the campus scene, captured from the same engine
+                  that runs /campus — so the hero and the game share one look.
+                  Regenerate with scripts/capture-hero.mjs. */}
+              <img
+                src="/hero/campus-hero.webp"
+                alt=""
+                width={1400}
+                height={1050}
+                className="hero-map-image"
+                fetchPriority="high"
+                decoding="async"
               />
-              <div
-                className="hero-building"
-                style={{
-                  left: "44%",
-                  top: "44%",
-                  width: "24%",
-                  height: "18%",
-                  background: "linear-gradient(180deg,#c99572,#8c4436)",
-                }}
-              />
-              <div
-                className="hero-building"
-                style={{ left: "70%", top: "26%", width: "13%", height: "14%" }}
-              />
-              <div
-                className="hero-building"
-                style={{ left: "33%", top: "68%", width: "14%", height: "9%" }}
-              />
-              <div
-                className="hero-building"
-                style={{ left: "63%", top: "66%", width: "12%", height: "8%" }}
-              />
-              <span className="absolute left-[24%] top-[43%] text-[10px] uppercase tracking-[0.16em] text-sand-200/80">
-                ZHCET
-              </span>
-              <span className="absolute left-[47%] top-[63%] text-[10px] uppercase tracking-[0.16em] text-sand-100/90">
-                Strachey Hall
-              </span>
-              <span className="absolute left-[68%] top-[41%] text-[10px] uppercase tracking-[0.16em] text-sand-200/80">
-                Maulana Azad Library
-              </span>
-              <span className="absolute left-[30%] top-[79%] text-[10px] uppercase tracking-[0.16em] text-sand-200/70">
-                Bab-e-Syed
-              </span>
+              <span className="hero-map-credit">Map data © OpenStreetMap contributors</span>
               <div className="absolute bottom-3 left-3 right-3 rounded-xl border border-gold-300/25 bg-ink-900/70 px-3 py-2 backdrop-blur">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-gold-300">
                   You are here
