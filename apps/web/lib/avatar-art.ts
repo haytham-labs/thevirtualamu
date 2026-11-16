@@ -8,9 +8,14 @@
  * Keeping the art in one string means the avatar you design is exactly the
  * avatar that walks the map — no second, drifting Graphics implementation.
  *
- * The drawing is deliberately front-facing and softly lit from the right, in
- * the same light direction as the campus buildings, so the character belongs
- * to the map rather than looking pasted onto it.
+ * Art direction: flat vector illustration in the spirit of the Alohe avatar
+ * sets — one bold silhouette, a big friendly head, minimal facial detail and
+ * no gradients. The sherwani is drawn as an actual sherwani: stand collar, a
+ * cream inner kurta showing at the neck, gold piping, knee-length coat. Arms
+ * hang outside the coat so they read as arms at a glance, and every major
+ * shape carries a thin contour so the drawing stays crisp at 350 px in the
+ * customiser while still reading at 28 px in the HUD. Light comes from the
+ * right, like the campus buildings.
  */
 
 import type { AvatarConfig, PinStyle } from "@amu/config";
@@ -67,26 +72,6 @@ function escapeAttr(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-/** Stable id stem so several avatars on one page keep separate gradients. */
-function idStem(config: AvatarConfig): string {
-  const source = [
-    config.skin,
-    config.hair,
-    config.sherwani,
-    config.pajama,
-    config.accent,
-    config.cap,
-    config.pin,
-    config.stole ? "stole" : "",
-    config.spectacles ? "specs" : "",
-  ].join("|");
-  let hash = 5381;
-  for (let i = 0; i < source.length; i += 1) {
-    hash = ((hash << 5) + hash + source.charCodeAt(i)) >>> 0;
-  }
-  return `av${hash.toString(36)}`;
-}
-
 const PIN_LETTER: Record<Exclude<PinStyle, "none">, string> = {
   zhcet: "Z",
   jnmch: "J",
@@ -107,278 +92,270 @@ export interface AvatarArtOptions {
 }
 
 /**
- * Render the avatar as a standalone SVG string. Deterministic: same config
- * always produces the same markup and gradient ids.
+ * Render the avatar as a standalone SVG string. Deterministic and defs-free,
+ * so any number of avatars can share a page (or a Phaser texture cache)
+ * without id collisions.
  */
 export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions = {}): string {
   const { title = "Alig avatar", className, shadow = true } = options;
-  const id = idStem(config);
 
   const skin = config.skin;
-  const skinLight = shade(skin, 0.14);
-  const skinDark = shade(skin, -0.14);
-  const skinDeep = shade(skin, -0.28);
+  const skinLight = shade(skin, 0.12);
+  const skinShade = shade(skin, -0.15);
+  const skinDeep = shade(skin, -0.32);
 
   const hair = config.hair;
   const hairLight = shade(hair, 0.18);
-  const hairDark = shade(hair, -0.22);
+  const hairShade = shade(hair, -0.28);
 
   const suit = config.sherwani;
-  // A black sherwani needs a slightly lifted cap colour or it disappears.
-  const capBase = luminance(suit) < 0.14 ? "#272232" : suit;
-  const suitLight = shade(suit, 0.1);
-  const suitDark = shade(suit, -0.2);
-  const capLight = shade(capBase, 0.1);
-  const capDark = shade(capBase, -0.28);
+  // A near-black sherwani needs a lifted cap tone or the cap vanishes into the
+  // hair behind it.
+  const capBase = luminance(suit) < 0.16 ? "#312b3d" : suit;
+  const suitLight = shade(suit, 0.12);
+  const suitShade = shade(suit, -0.24);
+  const suitDeep = shade(suit, -0.42);
+  // Cream sherwanis need a heavier contour and a deeper shadow side, or the
+  // coat dissolves into ivory pyjamas on an ivory page.
+  const lightSuit = luminance(suit) > 0.6;
+  const outline = shade(suit, lightSuit ? -0.46 : -0.56);
 
   const accent = config.accent;
   const accentLight = shade(accent, 0.16);
-  const accentDark = shade(accent, -0.2);
+  const accentShade = shade(accent, -0.28);
 
   const pajama = config.pajama;
-  const pajamaLight = shade(pajama, 0.06);
-  const pajamaDark = shade(pajama, -0.14);
+  const pajamaLight = shade(pajama, 0.08);
+  const pajamaShade = shade(pajama, -0.2);
 
-  const torsoPath =
-    "M52.6 56.4 C45 56.4 38.4 60.6 35.6 67.6 L33.4 106.4 Q32.8 113.6 40 113.6 L80 113.6 Q87.2 113.6 86.6 106.4 L84.4 67.6 C81.6 60.6 75 56.4 67.4 56.4 Z";
+  // The kurta collar showing inside the sherwani. Derived from the pajama so a
+  // charcoal-pyjama avatar doesn't get a random cream flash.
+  const inner = luminance(pajama) < 0.4 ? shade(pajama, 0.14) : pajama;
+  const innerShade = shade(inner, -0.16);
+
+  const shoe = "#2a211d";
+  const shoeLight = "#5c463a";
+
+  /* ── Headwear ─────────────────────────────────────────────── */
 
   const cap =
     config.cap === "amu-cap"
       ? `
-    <g>
-      <path d="M44.8 17.4 Q50 10.2 60 10.2 Q70 10.2 75.2 17.4 L76.6 26.6 Q60 23 43.4 26.6 Z" fill="url(#${id}-cap)"/>
-      <path d="M48.8 13.4 Q54.4 10.6 61.6 11" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" fill="none" opacity="0.16"/>
-      <path d="M60 10.8 L60 23.2" stroke="${capDark}" stroke-width="0.9" opacity="0.35"/>
-      <path d="M43.4 26.6 Q60 23 76.6 26.6 L76.3 30.2 Q60 26.6 43.7 30.2 Z" fill="url(#${id}-accent)"/>
-      <path d="M43.7 30.2 Q60 26.6 76.3 30.2 L76.1 31.4 Q60 27.8 43.9 31.4 Z" fill="${accentDark}" opacity="0.45"/>
-      <circle cx="60" cy="21.4" r="2.4" fill="${accent}"/>
-      <circle cx="60" cy="21.4" r="1.05" fill="${capDark}"/>
-      <circle cx="60" cy="21.4" r="2.4" fill="none" stroke="${accentLight}" stroke-width="0.5" opacity="0.7"/>
-    </g>`
+  <g>
+    <path d="M41.4 23C41.4 11.8 49.6 5 60 5C70.4 5 78.6 11.8 78.6 23Z" fill="${capBase}"/>
+    <path d="M41.4 23C41.4 11.8 49.6 5 60 5C70.4 5 78.6 11.8 78.6 23C74.4 20.4 67.6 19 60 19C52.4 19 45.6 20.4 41.4 23Z" fill="${shade(capBase, -0.18)}" opacity="0.5"/>
+    <path d="M60 5.6V22.6" stroke="${shade(capBase, 0.22)}" stroke-width="0.9" opacity="0.4"/>
+    <path d="M47.2 9.8Q53 6.4 59.4 6.2" stroke="${shade(capBase, 0.32)}" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.45"/>
+    <path d="M41 22.6Q60 18.4 79 22.6L78.8 27.2Q60 23 41.2 27.2Z" fill="${accent}"/>
+    <path d="M41.2 27.2Q60 23 78.8 27.2L78.7 28.4Q60 24.2 41.3 28.4Z" fill="${accentShade}" opacity="0.55"/>
+    <circle cx="60" cy="17.6" r="2.1" fill="${accent}"/>
+    <circle cx="60" cy="17.6" r="0.9" fill="${accentShade}"/>
+  </g>`
       : config.cap === "grad-cap"
         ? `
-    <g>
-      <path d="M45.6 20.6 Q60 15.4 74.4 20.6 L74.4 26.8 Q60 23.6 45.6 26.8 Z" fill="#1b1620"/>
-      <path d="M60 8.6 L86.4 17.2 L60 25.8 L33.6 17.2 Z" fill="url(#${id}-board)"/>
-      <path d="M60 8.6 L86.4 17.2 L60 25.8 L33.6 17.2 Z" fill="none" stroke="#0f0c12" stroke-width="0.7" opacity="0.8"/>
-      <path d="M60 8.6 L86.4 17.2 L60 17.6 L33.6 17.2 Z" fill="#ffffff" opacity="0.05"/>
-      <circle cx="60" cy="17.2" r="1.8" fill="${accent}"/>
-      <circle cx="60" cy="17.2" r="0.7" fill="${capDark}"/>
-      <path d="M85 19.2 Q88.8 22.4 87.7 28.6" stroke="${accent}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <circle cx="87.7" cy="29.4" r="1.7" fill="${accent}"/>
-    </g>`
+  <g>
+    <path d="M43.6 19.4Q60 13.4 76.4 19.4L76.4 26.8Q60 21.8 43.6 26.8Z" fill="${capBase}"/>
+    <path d="M43.6 24.4Q60 20.4 76.4 24.4L76.4 26.8Q60 22.8 43.6 26.8Z" fill="${suitDeep}" opacity="0.55"/>
+    <path d="M60 4.6L89.8 14.2L60 23.8L30.2 14.2Z" fill="${capBase}"/>
+    <path d="M60 4.6L89.8 14.2L60 23.8Z" fill="${shade(capBase, -0.16)}"/>
+    <path d="M60 4.6L89.8 14.2L60 23.8L30.2 14.2Z" fill="none" stroke="${shade(capBase, -0.45)}" stroke-width="0.7" opacity="0.5"/>
+    <path d="M60 4.6L30.2 14.2L60 15.8L89.8 14.2Z" fill="#ffffff" opacity="0.08"/>
+    <circle cx="60" cy="14.2" r="1.7" fill="${accent}"/>
+    <circle cx="60" cy="14.2" r="0.7" fill="${accentShade}"/>
+    <path d="M87.6 16Q91.6 19.4 90.2 26.4" stroke="${accent}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="90.2" cy="27.4" r="1.9" fill="${accent}"/>
+    <circle cx="90.2" cy="27.4" r="2.7" fill="none" stroke="${accentShade}" stroke-width="0.5" opacity="0.55"/>
+  </g>`
         : config.cap === "turban"
           ? `
-    <g>
-      <ellipse cx="60" cy="21.6" rx="20.6" ry="10.8" fill="url(#${id}-accent)"/>
-      <path d="M40.6 24.4 Q52 16.4 60 16.4 Q68 16.4 79.4 24.4" stroke="${accentDark}" stroke-width="2.8" fill="none" opacity="0.45" stroke-linecap="round"/>
-      <path d="M42.4 28.2 Q52 21.4 60 21.4 Q68 21.4 77.6 28.2" stroke="${accentDark}" stroke-width="2.1" fill="none" opacity="0.35" stroke-linecap="round"/>
-      <path d="M46.4 14.6 Q53.4 10.8 60 10.8 Q66.6 10.8 73.6 14.6" stroke="${accentLight}" stroke-width="2.3" fill="none" opacity="0.55" stroke-linecap="round"/>
-      <path d="M77.6 21.4 Q83 21.8 81.8 27.6 Q81.1 30.8 77.8 30.2 Q80 27.2 77.6 21.4 Z" fill="${accentDark}" opacity="0.7"/>
-    </g>`
+  <g>
+    <path d="M37.8 25.8C37.4 14.6 47.2 7.2 60 7.2C72.8 7.2 82.6 14.6 82.2 25.8C74.8 21 66.8 18.8 60 18.8C53.2 18.8 45.2 21 37.8 25.8Z" fill="${accent}"/>
+    <path d="M38.8 21.6Q51.8 10.8 60 10.8Q68.2 10.8 81.2 21.6" stroke="${accentLight}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <path d="M40.6 26.4Q52.8 16 60 16Q67.2 16 79.4 26.4" stroke="${accentShade}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.45"/>
+    <path d="M43.8 30.8Q60 23 76.2 30.8" stroke="${accentShade}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.32"/>
+    <path d="M80.6 19.8Q86.6 22 84.8 28.8Q83.6 32.6 79.4 30.6Q82.8 26.2 80.6 19.8Z" fill="${accentShade}" opacity="0.9"/>
+    <path d="M40.8 28.2Q47 32 52.6 30.6" stroke="${accentShade}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.28"/>
+  </g>`
           : "";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escapeAttr(title)}" preserveAspectRatio="xMidYMid meet"${className ? ` class="${escapeAttr(className)}"` : ""}>
-  <defs>
-    <radialGradient id="${id}-shadow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#1a0f0c" stop-opacity="0.34"/>
-      <stop offset="65%" stop-color="#1a0f0c" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#1a0f0c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="${id}-face" cx="0.64" cy="0.28" r="0.9">
-      <stop offset="0%" stop-color="${skinLight}"/>
-      <stop offset="58%" stop-color="${skin}"/>
-      <stop offset="100%" stop-color="${skinDark}"/>
-    </radialGradient>
-    <linearGradient id="${id}-skin" x1="0.2" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="${skinLight}"/>
-      <stop offset="100%" stop-color="${skinDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-hair" x1="0.15" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="${hair}"/>
-      <stop offset="55%" stop-color="${hairLight}"/>
-      <stop offset="100%" stop-color="${hairDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-suit" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="${suitLight}"/>
-      <stop offset="45%" stop-color="${suit}"/>
-      <stop offset="100%" stop-color="${suitDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-pajama" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="${pajamaLight}"/>
-      <stop offset="60%" stop-color="${pajama}"/>
-      <stop offset="100%" stop-color="${pajamaDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-accent" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="${accentLight}"/>
-      <stop offset="55%" stop-color="${accent}"/>
-      <stop offset="100%" stop-color="${accentDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-cap" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0%" stop-color="${capLight}"/>
-      <stop offset="100%" stop-color="${capDark}"/>
-    </linearGradient>
-    <linearGradient id="${id}-board" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0%" stop-color="#2c2434"/>
-      <stop offset="100%" stop-color="#151119"/>
-    </linearGradient>
-    <linearGradient id="${id}-sideShade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#150d0a" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#150d0a" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="${id}-rim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14"/>
-    </linearGradient>
-    <clipPath id="${id}-torsoClip"><path d="${torsoPath}"/></clipPath>
-  </defs>
+  /* ── Spectacles ───────────────────────────────────────────── */
 
-  ${shadow ? `<ellipse cx="60" cy="150.5" rx="31" ry="7" fill="url(#${id}-shadow)"/>` : ""}
+  const specs = config.spectacles
+    ? `
+  <g fill="none" stroke="#2b2320" stroke-width="1.2" stroke-linejoin="round" opacity="0.94">
+    <rect x="46.4" y="34" width="11.2" height="9.4" rx="4.1"/>
+    <rect x="62.4" y="34" width="11.2" height="9.4" rx="4.1"/>
+    <path d="M57.6 38Q60 36.6 62.4 38"/>
+    <path d="M46.4 37.4L41.6 36.8"/>
+    <path d="M73.6 37.4L78.4 36.8"/>
+  </g>
+  <rect x="46.8" y="34.4" width="10.4" height="8.6" rx="3.7" fill="#f3f7f8" opacity="0.14"/>
+  <rect x="62.8" y="34.4" width="10.4" height="8.6" rx="3.7" fill="#f3f7f8" opacity="0.14"/>`
+    : "";
+
+  /* ── Stole ────────────────────────────────────────────────── */
+
+  const stole = config.stole
+    ? `
+  <g>
+    <path d="M47.2 67.4L55 69.6L52.4 106.2L44.6 104.6Z" fill="${accent}"/>
+    <path d="M72.8 67.4L65 69.6L67.6 106.2L75.4 104.6Z" fill="${accent}"/>
+    <path d="M47.2 67.4L55 69.6L55.5 72.6L47 70.2Z" fill="${accentShade}" opacity="0.5"/>
+    <path d="M72.8 67.4L65 69.6L64.5 72.6L73 70.2Z" fill="${accentShade}" opacity="0.4"/>
+    <path d="M49.4 70L50.6 69.8L48 105.4" stroke="${accentLight}" stroke-width="1.3" opacity="0.65"/>
+    <path d="M70.6 70L69.4 69.8L72 105.4" stroke="${accentLight}" stroke-width="1.3" opacity="0.5"/>
+    <path d="M53 69.8L52 69.6L49.4 105.8" stroke="${accentShade}" stroke-width="1.5" opacity="0.45"/>
+    <path d="M67 69.8L68 69.6L70.6 105.8" stroke="${accentShade}" stroke-width="1.5" opacity="0.55"/>
+    <path d="M44.8 105L43.9 109.2M47.2 105.4L46.4 109.6M49.6 105.8L48.8 110" stroke="${accentShade}" stroke-width="0.9" opacity="0.6"/>
+    <path d="M75.2 105L76.1 109.2M72.8 105.4L73.6 109.6M70.4 105.8L71.2 110" stroke="${accentShade}" stroke-width="0.9" opacity="0.6"/>
+  </g>`
+    : "";
+
+  /* ── Department pin ───────────────────────────────────────── */
+
+  const pin =
+    config.pin !== "none"
+      ? `
+  <g>
+    <circle cx="77.4" cy="80.6" r="3.9" fill="${accent}"/>
+    <circle cx="77.4" cy="80.6" r="3.4" fill="none" stroke="${accentShade}" stroke-width="0.7" opacity="0.6"/>
+    <text x="77.4" y="82" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="3.7" font-weight="700" fill="${accentShade}">${PIN_LETTER[config.pin]}</text>
+  </g>`
+      : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escapeAttr(title)}" preserveAspectRatio="xMidYMid meet"${className ? ` class="${escapeAttr(className)}"` : ""}>
+  ${shadow ? `<ellipse cx="60" cy="152.6" rx="27" ry="5.2" fill="#1a0f0c" opacity="0.22"/>` : ""}
 
   <!-- shoes -->
-  <ellipse cx="49" cy="148.2" rx="8.4" ry="3.7" fill="#2c211c"/>
-  <ellipse cx="71" cy="148.2" rx="8.4" ry="3.7" fill="#2c211c"/>
-  <ellipse cx="47.4" cy="147" rx="5.2" ry="1.5" fill="#5a4436" opacity="0.55"/>
-  <ellipse cx="69.4" cy="147" rx="5.2" ry="1.5" fill="#5a4436" opacity="0.55"/>
+  <path d="M42.4 144.4H57Q59.2 144.4 59.2 146.8V149.6Q59.2 151.8 56.6 151.8H45Q42.4 151.8 42.4 149.6Z" fill="${shoe}" stroke="${shade(shoe, -0.4)}" stroke-width="0.7" stroke-opacity="0.5"/>
+  <path d="M60.8 144.4H75.4Q77.6 144.4 77.6 146.8V149.6Q77.6 151.8 75.2 151.8H62.6Q60.8 151.8 60.8 149.6Z" fill="${shoe}" stroke="${shade(shoe, -0.4)}" stroke-width="0.7" stroke-opacity="0.4"/>
+  <path d="M44.8 145.8H54" stroke="${shoeLight}" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+  <path d="M63 145.8H72.2" stroke="${shoeLight}" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+  <path d="M43.4 150H57.6" stroke="${shade(shoe, 0.22)}" stroke-width="0.9" stroke-linecap="round" opacity="0.35"/>
+  <path d="M61.8 150H76" stroke="${shade(shoe, 0.22)}" stroke-width="0.9" stroke-linecap="round" opacity="0.25"/>
 
-  <!-- churidar / pajama -->
-  <path d="M40.5 98 Q60 94.6 79.5 98 L83.4 140 Q84 147.8 76.4 147.8 L64.2 147.8 Q61.2 147.8 61.2 144.2 L60 112 L58.8 144.2 Q58.8 147.8 55.8 147.8 L43.6 147.8 Q36 147.8 36.6 140 Z" fill="url(#${id}-pajama)"/>
-  <path d="M60 112 L61.2 144.2 Q61.2 147.8 64.2 147.8 L64.4 147.8 L62.8 147.4 Q62.2 146.6 62.2 144.2 Z" fill="${pajamaDark}" opacity="0.4"/>
-  <path d="M60.4 113.6 L61.4 144.4" stroke="${pajamaDark}" stroke-width="1.5" fill="none" opacity="0.35" stroke-linecap="round"/>
-  <path d="M59.6 113.6 L58.6 144.4" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.18" stroke-linecap="round"/>
-  <path d="M45.4 105 Q44.2 123 46.2 143.4" stroke="${pajamaDark}" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/>
-  <path d="M74.6 105 Q75.8 123 73.8 143.4" stroke="${pajamaDark}" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/>
-  <path d="M52.4 107 Q51.6 125 52.6 143.6" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.16" stroke-linecap="round"/>
-  <path d="M37.4 140.4 Q47 144.2 58.4 143.4" stroke="${pajamaDark}" stroke-width="1.7" fill="none" opacity="0.3" stroke-linecap="round"/>
-  <path d="M61.6 143.4 Q73 144.2 82.6 140.4" stroke="${pajamaDark}" stroke-width="1.7" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <!-- churidar: one wide silhouette, split only at the ankles, creased at
+       the centre so the legs read on any background -->
+  <path d="M42.6 102Q60 98.6 77.4 102L78.4 141Q78.6 146 74 146L62.2 146Q60.2 146 60.2 143.6L60 140.8L59.8 143.6Q59.8 146 57.8 146L46 146Q41.4 146 41.6 141Z" fill="${pajama}" stroke="${pajamaShade}" stroke-width="1.1" stroke-opacity="0.6"/>
+  <path d="M58.4 104Q58 122 58.4 141" stroke="${pajamaShade}" stroke-width="1.8" fill="none" opacity="0.42" stroke-linecap="round"/>
+  <path d="M61.6 104Q62 122 61.6 141" stroke="${pajamaLight}" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M60 118V140.4" stroke="${pajamaShade}" stroke-width="0.9" fill="none" opacity="0.28"/>
+  <path d="M45 106Q43 125 45.2 143.6" stroke="${pajamaShade}" stroke-width="1.4" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M75 106Q77 125 74.8 143.6" stroke="${pajamaShade}" stroke-width="1.4" fill="none" opacity="0.32" stroke-linecap="round"/>
+  <path d="M68.8 105.6Q70 125 68.2 142.8" stroke="${pajamaLight}" stroke-width="1.5" fill="none" opacity="0.4" stroke-linecap="round"/>
+  <path d="M51.2 105.6Q50.2 125 51.2 142.8" stroke="${pajamaLight}" stroke-width="1.5" fill="none" opacity="0.22" stroke-linecap="round"/>
 
-  <!-- neck (behind the collar) -->
-  <path d="M53.4 48.2 H66.6 V58.6 Q66.6 63.2 60 63.2 Q53.4 63.2 53.4 58.6 Z" fill="url(#${id}-skin)"/>
-  <ellipse cx="60" cy="55.2" rx="7.2" ry="4.4" fill="${skinDeep}" opacity="0.3"/>
+  <!-- neck -->
+  <path d="M53.8 50.6H66.2V66Q66.2 70.8 60 70.8Q53.8 70.8 53.8 66Z" fill="${skin}"/>
+  <ellipse cx="60" cy="64" rx="6.4" ry="3.2" fill="${skinDeep}" opacity="0.32"/>
+  <path d="M66.2 53.4V65.4Q66.2 69.4 62.2 70.2" fill="none" stroke="${skinShade}" stroke-width="2" opacity="0.22"/>
 
-  <!-- sleeves -->
-  <path d="M40.2 63 C33 65.6 28.4 71.2 27.4 79.2 L26.2 101 Q25.6 109.6 32 110.4 Q38.4 111.2 39.4 103.4 L41.2 82 Z" fill="url(#${id}-suit)"/>
-  <path d="M79.8 63 C87 65.6 91.6 71.2 92.6 79.2 L93.8 101 Q94.4 109.6 88 110.4 Q81.6 111.2 80.6 103.4 L78.8 82 Z" fill="url(#${id}-suit)"/>
-  <path d="M86 68 Q91 74 91.4 84 L92 99 Q92.4 107 87.8 108 L82 108.6 L84.6 81 Z" fill="#0d0908" opacity="0.14"/>
-  <path d="M27.2 100.4 Q32.6 103.4 39.1 101" stroke="${accent}" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
-  <path d="M92.8 100.4 Q87.4 103.4 80.9 101" stroke="${accent}" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
-  <path d="M40 64.4 Q34.6 68 31.6 74.6" stroke="${suitLight}" stroke-width="1.6" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <!-- sleeves, outside the coat so the arms read as arms -->
+  <path d="M48.6 68.8C41.8 69.8 37.6 73.6 36.4 79.4L33.6 98.2C33 102.8 35.4 105.2 38.8 104.8C41.6 104.4 43 102.2 43.2 99L44.8 77.8Z" fill="${suitShade}" stroke="${outline}" stroke-width="0.8" stroke-opacity="0.55"/>
+  <path d="M71.4 68.8C78.2 69.8 82.4 73.6 83.6 79.4L86.4 98.2C87 102.8 84.6 105.2 81.2 104.8C78.4 104.4 77 102.2 76.8 99L75.2 77.8Z" fill="${suit}" stroke="${outline}" stroke-width="0.8" stroke-opacity="0.5"/>
+  <path d="M80.8 71.6Q85 77.6 85.6 84.6L86.2 95.4Q86.6 100.6 82.6 101.4L78.4 102L79.4 95.6Z" fill="${suitLight}" opacity="0.26"/>
+  <path d="M45.4 70.8Q39.4 74.4 37.4 80.8" stroke="${suitLight}" stroke-width="1.4" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M33.8 98.2Q35.8 102.2 39.8 102" stroke="${outline}" stroke-width="1.1" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M86.2 98.2Q84.2 102.2 80.2 102" stroke="${outline}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
 
-  <!-- sherwani -->
-  <path d="${torsoPath}" fill="url(#${id}-suit)"/>
-  <g clip-path="url(#${id}-torsoClip)">
-    <rect x="33" y="56" width="24" height="58" fill="url(#${id}-sideShade)"/>
-    <rect x="78" y="56" width="10" height="58" fill="url(#${id}-rim)"/>
-    <path d="M47.6 56 Q43 58 40.6 62" stroke="${suitLight}" stroke-width="1.4" fill="none" opacity="0.25"/>
-    <path d="M72.4 56 Q77 58 79.4 62" stroke="${suitLight}" stroke-width="1.4" fill="none" opacity="0.35"/>
-  </g>
-  <path d="M58.4 58.4 H61.6 V113.2 H58.4 Z" fill="${suitDark}" opacity="0.5"/>
-  <path d="M60.1 59 V112.6" stroke="${suitLight}" stroke-width="0.9" opacity="0.22"/>
-  <circle cx="60" cy="72" r="1.15" fill="${accent}" stroke="${accentDark}" stroke-width="0.4"/>
-  <circle cx="60" cy="83" r="1.15" fill="${accent}" stroke="${accentDark}" stroke-width="0.4"/>
-  <circle cx="60" cy="94" r="1.15" fill="${accent}" stroke="${accentDark}" stroke-width="0.4"/>
-  <circle cx="60" cy="105" r="1.15" fill="${accent}" stroke="${accentDark}" stroke-width="0.4"/>
+  <!-- sherwani: knee-length coat -->
+  <path d="M52.2 68.4L67.8 68.4C74.2 69 79.2 72.8 81 78.8L82.6 108.2C82.9 111 80.2 112.4 77.2 112.4H42.8C39.8 112.4 37.1 111 37.4 108.2L39 78.8C40.8 72.8 45.8 69 52.2 68.4Z" fill="${suit}" stroke="${outline}" stroke-width="0.9" stroke-opacity="0.55"/>
 
-  <!-- collar -->
-  <path d="M52.6 56.8 Q60 59.8 67.4 56.8 L66.6 62.4 Q60 65.2 53.4 62.4 Z" fill="${suitDark}"/>
-  <path d="M53.2 57.4 Q60 60.2 66.8 57.4" stroke="${accent}" stroke-width="0.9" fill="none" opacity="0.55"/>
-  <path d="M53.6 62.2 Q60 64.8 66.4 62.2" stroke="${suitLight}" stroke-width="1" fill="none" opacity="0.3"/>
+  <!-- coat shading: shadowed left, lit right -->
+  <path d="M52.2 68.4C45.8 69 40.8 72.8 39 78.8L37.4 108.2C37.1 111 39.8 112.4 42.8 112.4H49.6Z" fill="${suitShade}" opacity="${lightSuit ? "0.5" : "0.36"}"/>
+  <path d="M71.2 68.8C77.2 70.2 80.8 73.6 82.2 79.4L82.6 108.2C82.9 111 80.2 112.4 77.2 112.4H73.2Z" fill="${suitLight}" opacity="${lightSuit ? "0.1" : "0.18"}"/>
 
-  <!-- hands -->
-  <rect x="28.1" y="105.4" width="8.8" height="9.8" rx="4.4" fill="url(#${id}-skin)"/>
-  <rect x="83.1" y="105.4" width="8.8" height="9.8" rx="4.4" fill="url(#${id}-skin)"/>
-  <path d="M29.4 108.6 Q32.4 110.2 35.4 108.6" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.35"/>
-  <path d="M84.6 108.6 Q87.6 110.2 90.6 108.6" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.35"/>
+  <!-- stand collar, kept low so the neck still shows -->
+  <path d="M52.6 63.8Q60 61.6 67.4 63.8L67.2 67Q60 64.8 52.8 67Z" fill="${suit}" stroke="${outline}" stroke-width="0.7" stroke-opacity="0.45"/>
+  <path d="M52.8 64.2Q60 62.1 67.2 64.2" stroke="${suitLight}" stroke-width="0.9" fill="none" opacity="0.45"/>
 
-  ${
-    config.stole
-      ? `
-  <!-- stole -->
-  <path d="M48.2 60.8 L54.8 62 L49.9 108.4 L43.6 107.2 Z" fill="url(#${id}-accent)"/>
-  <path d="M71.8 60.8 L65.2 62 L70.1 108.4 L76.4 107.2 Z" fill="url(#${id}-accent)"/>
-  <path d="M49.4 62.4 L45.4 107" stroke="${accentLight}" stroke-width="1.1" opacity="0.55"/>
-  <path d="M70.6 62.4 L74.6 107" stroke="${accentLight}" stroke-width="1.1" opacity="0.55"/>
-  <path d="M52.6 62.8 L48.6 107.6" stroke="${accentDark}" stroke-width="1.2" opacity="0.45"/>
-  <path d="M67.4 62.8 L71.4 107.6" stroke="${accentDark}" stroke-width="1.2" opacity="0.45"/>
-  <path d="M46.4 107.2 L45.2 111.4 M48.4 107.6 L47.4 111.8 M50.4 108 L49.6 112.2" stroke="${accentDark}" stroke-width="0.9" opacity="0.55"/>
-  <path d="M73.6 107.2 L74.8 111.4 M71.6 107.6 L72.6 111.8 M69.6 108 L70.4 112.2" stroke="${accentDark}" stroke-width="0.9" opacity="0.55"/>`
-      : ""
-  }
+  <path d="M50.8 68.6Q45.6 70.6 43.4 75" stroke="${outline}" stroke-width="1" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M69.2 68.6Q74.4 70.6 76.6 75" stroke="${outline}" stroke-width="1" fill="none" opacity="0.24" stroke-linecap="round"/>
+
+  <!-- cream inner kurta showing at the coat's opening -->
+  <path d="M52.2 66.2L67.8 66.2L60 81Z" fill="${inner}" stroke="${innerShade}" stroke-width="0.6" stroke-opacity="0.4"/>
+  <path d="M60 67.6V80" stroke="${innerShade}" stroke-width="0.7" opacity="0.28"/>
+  <!-- the coat's two front edges, piped in gold -->
+  <path d="M52.2 66.2L60.2 81.4" stroke="${suitDeep}" stroke-width="3" opacity="0.45" stroke-linecap="round"/>
+  <path d="M67.8 66.2L59.8 81.4" stroke="${suitDeep}" stroke-width="3" opacity="0.38" stroke-linecap="round"/>
+  <path d="M52.4 66.4L60 81" stroke="${accent}" stroke-width="1.1" fill="none" opacity="0.7" stroke-linecap="round"/>
+  <path d="M67.6 66.4L60 81" stroke="${accent}" stroke-width="1.1" fill="none" opacity="0.52" stroke-linecap="round"/>
+
+  <!-- placket, buttons, hem -->
+  <path d="M57.9 81H62.1V112H57.9Z" fill="${suitDeep}" opacity="0.45"/>
+  <path d="M57.9 81V112" stroke="${suitLight}" stroke-width="0.8" opacity="0.26"/>
+  <circle cx="60" cy="89" r="1.3" fill="${accent}" stroke="${accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="95.5" r="1.3" fill="${accent}" stroke="${accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="103" r="1.3" fill="${accent}" stroke="${accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="110.5" r="1.3" fill="${accent}" stroke="${accentShade}" stroke-width="0.4"/>
+  <path d="M39.2 108.8Q60 113 80.8 108.8" stroke="${suitDeep}" stroke-width="1.5" fill="none" opacity="0.32"/>
+  <path d="M38.6 111Q60 115.2 81.4 111" stroke="${suitLight}" stroke-width="1" fill="none" opacity="0.14"/>
+
+  <!-- hands: a soft mitten with a thumb crease, hanging at the coat's side -->
+  <path d="M34.2 101.6C33 105.4 33 110.6 34.8 113.2C37 116.2 40.8 115.6 41.8 111.8C42.4 109 42 105 41.2 102Z" fill="${skin}" stroke="${skinDeep}" stroke-width="0.7" stroke-opacity="0.4"/>
+  <path d="M85.8 101.6C87 105.4 87 110.6 85.2 113.2C83 116.2 79.2 115.6 78.2 111.8C77.6 109 78 105 78.8 102Z" fill="${skin}" stroke="${skinDeep}" stroke-width="0.7" stroke-opacity="0.3"/>
+  <path d="M34.6 104.8Q37.4 106 39.4 104.4" stroke="${skinDeep}" stroke-width="0.85" fill="none" opacity="0.32" stroke-linecap="round"/>
+  <path d="M85.4 104.8Q82.6 106 80.6 104.4" stroke="${skinDeep}" stroke-width="0.85" fill="none" opacity="0.24" stroke-linecap="round"/>
+  <path d="M36 111.6Q38.6 112.4 40.6 111" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M84 111.6Q81.4 112.4 79.4 111" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.16" stroke-linecap="round"/>
+
+  <!-- stole over the coat, under the pin -->
+  ${stole}
 
   <!-- ears -->
-  <ellipse cx="43.9" cy="39.4" rx="2.9" ry="4.1" fill="${skinDark}"/>
-  <ellipse cx="76.1" cy="39.4" rx="2.9" ry="4.1" fill="${skinDark}"/>
+  <ellipse cx="39.4" cy="40.2" rx="3.1" ry="4.5" fill="${skinShade}"/>
+  <ellipse cx="80.6" cy="40.2" rx="3.1" ry="4.5" fill="${skinShade}"/>
+  <path d="M39.2 38.8Q37.8 40 38.6 42.2" stroke="${skinDeep}" stroke-width="0.9" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M80.8 38.8Q82.2 40 81.4 42.2" stroke="${skinDeep}" stroke-width="0.9" fill="none" opacity="0.26" stroke-linecap="round"/>
+
+  <!-- hair behind the face -->
+  <path d="M38.8 46C37.4 29.4 46.6 13.4 60 13.4C73.4 13.4 82.6 29.4 81.2 46C80.2 38.2 78.4 31.8 74 28.8C70 26.2 65.2 25.2 60 25.2C54.8 25.2 50 26.2 46 28.8C41.6 31.8 39.8 38.2 38.8 46Z" fill="${hair}"/>
+  <path d="M81.2 46C82.6 29.4 73.4 13.4 60 13.4C66.6 13.4 72.8 17.6 76 24.2C78.6 29.6 78.8 35.8 78 41.8C79.8 41.6 81 42.4 81.2 46Z" fill="${hairLight}" opacity="0.22"/>
 
   <!-- face -->
-  <path d="M60 19.8 C68.6 19.8 76 26.4 76 35.6 C76 42.4 73.4 49 68.8 53.8 C66 56.6 63 58.4 60 58.4 C57 58.4 54 56.6 51.2 53.8 C46.6 49 44 42.4 44 35.6 C44 26.4 51.4 19.8 60 19.8 Z" fill="url(#${id}-face)"/>
-  <path d="M46.8 43.2 C48.4 51 53.4 56.2 60 57.4 C56.8 55.6 53.4 52.4 51.4 47.6 Z" fill="${skinDark}" opacity="0.35"/>
-  <path d="M70.8 47.6 C69.6 51.4 67.4 54.4 64.6 56.2 Q68.6 55.6 71.4 52.4 Z" fill="#ffffff" opacity="0.1"/>
-
-  <!-- hair -->
-  <path d="M44.1 37.4 C43.4 27 49.4 19.4 60 19.4 C70.6 19.4 76.6 27 75.9 37.4 C74.8 33.4 72.4 31 69.4 29.6 C66.4 28.2 63.2 27.8 60 27.8 C55.8 27.8 51.6 28.9 48.6 31.3 C46.5 33 45 35.1 44.1 37.4 Z" fill="url(#${id}-hair)"/>
-  <path d="M50.4 25.2 Q57.6 21.6 65.4 22.8" stroke="#ffffff" stroke-width="1.9" fill="none" opacity="0.12" stroke-linecap="round"/>
-  <path d="M44.2 35.8 Q44.6 40.6 46.6 42.6 L46.2 36.2 Z" fill="${hair}"/>
-  <path d="M75.8 35.8 Q75.4 40.6 73.4 42.6 L73.8 36.2 Z" fill="${hair}"/>
+  <path d="M60 16.6C71.4 16.6 80.6 25.8 80.6 37.8C80.6 46.4 76.6 53.8 70.8 57.9C67.4 60.3 63.6 61.5 60 61.5C56.4 61.5 52.6 60.3 49.2 57.9C43.4 53.8 39.4 46.4 39.4 37.8C39.4 25.8 48.6 16.6 60 16.6Z" fill="${skin}"/>
+  <path d="M39.4 37.8C39.4 25.8 48.6 16.6 60 16.6C53.2 16.6 47 21 43.8 27.8C41.8 31.8 40.6 36.6 41 41.4C40 40.4 39.4 39.2 39.4 37.8Z" fill="${skinShade}" opacity="0.28"/>
+  <path d="M77 47.4C75.2 53.4 71 58 65.6 60C71.4 59.2 75.8 55.8 78 50.6Z" fill="${skinLight}" opacity="0.5"/>
+  <path d="M44.2 46C46.2 53.2 51.2 58.2 56.8 60C52.2 57.8 48.4 53.8 46.2 47.8Z" fill="${skinDeep}" opacity="0.14"/>
 
   <!-- brows -->
-  <path d="M50.4 33.2 Q53.8 31.1 57 32.8" stroke="${hairDark}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-  <path d="M69.6 33.2 Q66.2 31.1 63 32.8" stroke="${hairDark}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M49.4 32.4Q53.2 30.2 56.8 32" stroke="${hairShade}" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.9"/>
+  <path d="M70.6 32.4Q66.8 30.2 63.2 32" stroke="${hairShade}" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.9"/>
 
   <!-- eyes -->
-  <ellipse cx="54" cy="38.7" rx="3.15" ry="2.5" fill="#fbf5ec"/>
-  <ellipse cx="66" cy="38.7" rx="3.15" ry="2.5" fill="#fbf5ec"/>
-  <circle cx="54.4" cy="38.8" r="1.55" fill="#3a2a22"/>
-  <circle cx="65.6" cy="38.8" r="1.55" fill="#3a2a22"/>
-  <circle cx="54.4" cy="38.8" r="0.78" fill="#171210"/>
-  <circle cx="65.6" cy="38.8" r="0.78" fill="#171210"/>
-  <circle cx="53.95" cy="38.35" r="0.44" fill="#ffffff" opacity="0.9"/>
-  <circle cx="65.15" cy="38.35" r="0.44" fill="#ffffff" opacity="0.9"/>
-  <path d="M50.9 37.9 Q54 35.6 57.1 37.9" stroke="#241814" stroke-width="0.9" fill="none" opacity="0.65"/>
-  <path d="M62.9 37.9 Q66 35.6 69.1 37.9" stroke="#241814" stroke-width="0.9" fill="none" opacity="0.65"/>
+  <ellipse cx="53.2" cy="38.8" rx="3.1" ry="3.6" fill="#241b17"/>
+  <ellipse cx="66.8" cy="38.8" rx="3.1" ry="3.6" fill="#241b17"/>
+  <circle cx="52.2" cy="37.5" r="1.05" fill="#ffffff" opacity="0.95"/>
+  <circle cx="65.8" cy="37.5" r="1.05" fill="#ffffff" opacity="0.95"/>
+  <path d="M49.8 42Q53.2 43.6 56.6 42" stroke="${skinDeep}" stroke-width="0.85" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M63.4 42Q66.8 43.6 70.2 42" stroke="${skinDeep}" stroke-width="0.85" fill="none" opacity="0.2" stroke-linecap="round"/>
 
   <!-- nose -->
-  <path d="M60 38.2 C59.4 40.6 59 42.4 60.6 43.5" stroke="${skinDark}" stroke-width="1.25" fill="none" stroke-linecap="round"/>
-  <ellipse cx="58.9" cy="43.3" rx="1.6" ry="0.8" fill="${skinDeep}" opacity="0.4"/>
+  <path d="M60 40.6Q59.3 44 60.9 45.2" stroke="${skinShade}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="59.4" cy="45.3" rx="1.6" ry="0.7" fill="${skinDeep}" opacity="0.3"/>
 
   <!-- smile -->
-  <path d="M55.4 48.8 Q60 52.4 64.6 48.8" stroke="#83473b" stroke-width="1.45" fill="none" stroke-linecap="round" opacity="0.85"/>
-  <path d="M56.8 50.5 Q60 52.2 63.2 50.5" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.2" stroke-linecap="round"/>
-  <path d="M54.4 47.6 Q54.8 49.4 55.4 49.8" stroke="${skinDark}" stroke-width="0.8" fill="none" opacity="0.3" stroke-linecap="round"/>
-  <path d="M65.6 47.6 Q65.2 49.4 64.6 49.8" stroke="${skinDark}" stroke-width="0.8" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M55.2 49.2Q60 53.6 64.8 49.2" stroke="#8a4b3b" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.92"/>
+  <path d="M56.8 51.2Q60 52.8 63.2 51.2" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.18" stroke-linecap="round"/>
+  <path d="M53.8 47.8Q54.2 49.8 55.2 50.4" stroke="${skinShade}" stroke-width="0.8" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M66.2 47.8Q65.8 49.8 64.8 50.4" stroke="${skinShade}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
 
-  <!-- jaw shadow, not a beard: keeps every face looking groomed -->
-  <path d="M47.4 43.8 C49.2 51.4 54 56 60 56 C66 56 70.8 51.4 72.6 43.8 C70.8 50.4 66.2 54 60 54 C53.8 54 49.2 50.4 47.4 43.8 Z" fill="${hair}" opacity="0.16"/>
-  <ellipse cx="49.6" cy="44.4" rx="3.6" ry="2.1" fill="#c9614f" opacity="0.09"/>
-  <ellipse cx="70.4" cy="44.4" rx="3.6" ry="2.1" fill="#c9614f" opacity="0.09"/>
+  <!-- jaw warmth, cheeks — never a beard -->
+  <path d="M46.8 44C48.8 51.8 53.8 56.8 60 56.8C66.2 56.8 71.2 51.8 73.2 44C71.2 51.2 66.4 55.2 60 55.2C53.6 55.2 48.8 51.2 46.8 44Z" fill="${hair}" opacity="0.09"/>
+  <ellipse cx="48.6" cy="45.4" rx="3.4" ry="2" fill="#c9614f" opacity="0.12"/>
+  <ellipse cx="71.4" cy="45.4" rx="3.4" ry="2" fill="#c9614f" opacity="0.07"/>
 
-  ${
-    config.spectacles
-      ? `
-  <!-- spectacles -->
-  <g fill="none" stroke="#2a211c" stroke-width="1.2" opacity="0.9">
-    <rect x="49.4" y="34.6" width="9.4" height="7.4" rx="3.3"/>
-    <rect x="61.2" y="34.6" width="9.4" height="7.4" rx="3.3"/>
-    <path d="M58.8 38.2 Q60 37.2 61.2 38.2"/>
-    <path d="M49.4 38.1 L44.6 37.6"/>
-    <path d="M70.6 38.1 L75.4 37.6"/>
-  </g>
-  <rect x="49.8" y="35" width="8.6" height="6.6" rx="3" fill="#eaf2f5" opacity="0.12"/>`
-      : ""
-  }
+  <!-- hair: side-swept fringe over the forehead -->
+  <path d="M39.8 37.4C39.4 26.2 47.6 19.2 56.8 19.6C62.6 19.8 67.6 22.4 71 27C64 26.4 56.6 28.2 51.6 32.4C48.2 35.2 45.6 38.4 44 41.6C42 40.2 40.6 39 39.8 37.4Z" fill="${hair}"/>
+  <path d="M47.2 24.4Q54.8 21 62.4 22.6" stroke="${hairLight}" stroke-width="1.8" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M40 39.2Q40.6 43.4 42.8 45.6" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M80 39.2Q79.4 43.4 77.2 45.6" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+
+  ${specs}
 
   ${cap}
 
-  ${
-    config.pin !== "none"
-      ? `
-  <!-- department pin -->
-  <g>
-    <circle cx="73.2" cy="80" r="3.9" fill="${accent}"/>
-    <circle cx="73.2" cy="80" r="2.5" fill="none" stroke="${accentDark}" stroke-width="0.65" opacity="0.8"/>
-    <text x="73.2" y="81.3" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="3.5" font-weight="700" fill="${accentDark}">${PIN_LETTER[config.pin]}</text>
-  </g>`
-      : ""
-  }
+  ${pin}
 </svg>`;
 }
 
