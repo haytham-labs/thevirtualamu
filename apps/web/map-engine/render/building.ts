@@ -22,6 +22,14 @@ function shade(color: number, delta: number): number {
   return (r << 16) | (g << 8) | b;
 }
 
+/** Blend two colours. Used to pull bright roof slabs toward their own walls. */
+function mix(a: number, b: number, t: number): number {
+  const r = Math.round(((a >> 16) & 0xff) + (((b >> 16) & 0xff) - ((a >> 16) & 0xff)) * t);
+  const g = Math.round(((a >> 8) & 0xff) + (((b >> 8) & 0xff) - ((a >> 8) & 0xff)) * t);
+  const bl = Math.round((a & 0xff) + ((b & 0xff) - (a & 0xff)) * t);
+  return (r << 16) | (g << 8) | bl;
+}
+
 export interface BuildingHandles {
   container: Phaser.GameObjects.Container;
   highlight: Phaser.GameObjects.Graphics;
@@ -216,8 +224,22 @@ function drawAzadLibrary(
   g.lineStyle(1, 0x9cb886, 0.14);
   g.strokePoints(diamondPoints(0, halfH * 0.16, halfW * 1.24, halfH * 1.34), true);
 
-  g.fillStyle(0x080d07, 0.32);
-  g.fillPoints(diamondPoints(halfW * 0.08, halfH * 0.2, halfW, halfH), true);
+  for (const [grow, alpha] of [
+    [0.12, 0.09],
+    [0.05, 0.12],
+    [0, 0.15],
+  ] as const) {
+    g.fillStyle(0x070c06, alpha);
+    g.fillPoints(
+      diamondPoints(
+        -halfW * 0.14,
+        halfH * 0.38,
+        halfW * (1 + grow),
+        halfH * (1 + grow),
+      ),
+      true,
+    );
+  }
 
   // ── Stack tower, behind the wings ────────────────────────────
   const sHW = halfW * 0.2;
@@ -512,8 +534,22 @@ function drawKennedyAuditorium(
   };
 
   // Ground shadow and main brick mass.
-  g.fillStyle(0x080d07, 0.34);
-  g.fillPoints(diamondPoints(halfW * 0.08, halfH * 0.2, halfW, halfH), true);
+  for (const [grow, alpha] of [
+    [0.12, 0.09],
+    [0.05, 0.12],
+    [0, 0.15],
+  ] as const) {
+    g.fillStyle(0x070c06, alpha);
+    g.fillPoints(
+      diamondPoints(
+        -halfW * 0.14,
+        halfH * 0.38,
+        halfW * (1 + grow),
+        halfH * (1 + grow),
+      ),
+      true,
+    );
+  }
 
   g.fillStyle(wallDark, 1);
   g.fillPoints([L, B, { x: B.x, y: B.y - baseH }, { x: L.x, y: L.y - baseH }], true);
@@ -676,7 +712,9 @@ export function drawBuilding(
   // field of identical cream slabs.
   const seed = hashString(landmark.id);
   const roofShift = (seed % 17) - 9;
-  const roofColor = shade(roof, roofShift);
+  // Roofs read as pale lids when they stay at full brightness against brick.
+  // Pulling them a third of the way toward the wall keeps the mass unified.
+  const roofColor = mix(shade(roof, roofShift), wall, 0.32);
   const roofEdge = shade(roofColor, -30);
 
   const faceRect = (
@@ -718,9 +756,9 @@ export function drawBuilding(
   } else if (landmark.style.pond) {
     drawDuckPond(g, halfW, halfH, accent);
   } else if (landmark.style.signature === "azad-library") {
-    drawAzadLibrary(g, halfW, halfH, H, wall, wallDark, roof, accent);
+    drawAzadLibrary(g, halfW, halfH, H, wall, wallDark, roofColor, accent);
   } else if (landmark.style.signature === "kennedy-auditorium") {
-    drawKennedyAuditorium(g, halfW, halfH, H, wall, wallDark, roof, accent);
+    drawKennedyAuditorium(g, halfW, halfH, H, wall, wallDark, roofColor, accent);
   } else {
   // ── Lawn pad ────────────────────────────────────────────────
   if (landmark.style.lawn) {
@@ -731,8 +769,27 @@ export function drawBuilding(
   }
 
   // ── Ground shadow ───────────────────────────────────────────
-  g.fillStyle(0x080d07, 0.36);
-  g.fillPoints(diamondPoints(halfW * 0.08, halfH * 0.18, halfW, halfH), true);
+  // One light direction for the whole map: sun high and to the right, so the
+  // right face is lit and every shadow falls down-left. A three-pass shadow
+  // gives a penumbra instead of a hard cardboard cut-out.
+  const shadowOffX = -halfW * 0.16;
+  const shadowOffY = halfH * 0.2;
+  for (const [grow, alpha] of [
+    [0.14, 0.1],
+    [0.07, 0.13],
+    [0, 0.16],
+  ] as const) {
+    g.fillStyle(0x070c06, alpha);
+    g.fillPoints(
+      diamondPoints(
+        halfW * 0.02 + shadowOffX,
+        halfH * 0.04 + shadowOffY,
+        halfW * (1 + grow),
+        halfH * (1 + grow),
+      ),
+      true,
+    );
+  }
 
   // ── Extruded walls ──────────────────────────────────────────
   const leftFace = [L, B, { x: B.x, y: B.y - H }, { x: L.x, y: L.y - H }];
@@ -747,6 +804,24 @@ export function drawBuilding(
   g.strokePoints(leftFace, true);
   g.strokePoints(rightFace, true);
 
+  // Vertical corner where the two lit faces meet — without it the box reads as
+  // a flat sticker.
+  g.lineStyle(2, 0xf5e7d8, 0.14);
+  g.lineBetween(B.x, B.y, B.x, B.y - H);
+
+  // Plinth: a dark band at the base grounds the building on the lawn.
+  g.fillStyle(0x14100c, 0.28);
+  g.fillPoints(faceRect(L, B, 0, 1, 7), true);
+  g.fillPoints(faceRect(B, R, 0, 1, 7), true);
+
+  // Cornice: a pale coping strip under the roof edge, then its cast shadow.
+  g.fillStyle(shade(wall, 16), 0.7);
+  g.fillPoints(faceRect(L, B, 0, 1, 4, H - 4), true);
+  g.fillPoints(faceRect(B, R, 0, 1, 4, H - 4), true);
+  g.fillStyle(0x14100c, 0.18);
+  g.fillPoints(faceRect(L, B, 0, 1, 3, H - 8), true);
+  g.fillPoints(faceRect(B, R, 0, 1, 3, H - 8), true);
+
   // Roof slab
   const roofShape = [
     { x: 0, y: -halfH - H },
@@ -759,10 +834,32 @@ export function drawBuilding(
   g.lineStyle(1.5, 0xf5e7d8, 0.22);
   g.strokePoints(roofShape, true);
 
-  // Parapet band
-  g.fillStyle(accent, 0.8);
-  g.fillPoints(faceRect(L, B, 0, 1, 7, H - 7), true);
-  g.fillPoints(faceRect(B, R, 0, 1, 7, H - 7), true);
+  // Inner face of the parapet along the two front edges. This is what makes a
+  // flat roof diamond read as a roof rather than as a lid.
+  g.fillStyle(0x14100c, 0.14);
+  g.fillPoints(
+    [
+      { x: -halfW, y: -H },
+      { x: 0, y: halfH - H },
+      { x: 0, y: halfH - H - 6 },
+      { x: -halfW, y: -H - 6 },
+    ],
+    true,
+  );
+  g.fillPoints(
+    [
+      { x: 0, y: halfH - H },
+      { x: halfW, y: -H },
+      { x: halfW, y: -H - 6 },
+      { x: 0, y: halfH - H - 6 },
+    ],
+    true,
+  );
+
+  // Parapet band — a thin accent line just under the cornice.
+  g.fillStyle(accent, 0.55);
+  g.fillPoints(faceRect(L, B, 0, 1, 3, H - 13), true);
+  g.fillPoints(faceRect(B, R, 0, 1, 3, H - 13), true);
 
   // ── Roof detail ─────────────────────────────────────────────
   // Coping inset, tile seams, a stairwell and the odd water tank stop the big
@@ -832,22 +929,28 @@ export function drawBuilding(
   arch(B, R, 0.45, 0.55, 38, 0x2c1a13, 0.92);
   arch(B, R, 0.47, 0.53, 30, accent, 0.25);
 
+  // Storeys. A single row of windows at the base leaves the wall blank and
+  // makes the box read as a solid slab; two rows give it a scale.
+  const storeys = H >= 96 ? [0.16, 0.52] : [0.2];
   const windowCount = landmark.footprint.w >= 5 ? 4 : 2;
-  for (let i = 0; i < windowCount; i += 1) {
-    const t = 0.14 + i * (0.7 / windowCount);
-    g.fillStyle(0x2c1a13, 0.55);
-    g.fillPoints(faceRect(B, R, t, t + 0.075, 20), true);
-    g.fillStyle(0xf0dcae, 0.32);
-    g.fillPoints(faceRect(B, R, t + 0.012, t + 0.063, 16), true);
-  }
-
   const leftWindows = landmark.footprint.h >= 3 ? 3 : 2;
-  for (let i = 0; i < leftWindows; i += 1) {
-    const t = 0.16 + i * (0.64 / leftWindows);
-    g.fillStyle(0x241511, 0.5);
-    g.fillPoints(faceRect(B, L, t, t + 0.085, 18), true);
-    g.fillStyle(0xf0dcae, 0.2);
-    g.fillPoints(faceRect(B, L, t + 0.014, t + 0.071, 14), true);
+  for (const storey of storeys) {
+    const sill = Math.round(H * storey);
+    for (let i = 0; i < windowCount; i += 1) {
+      const t = 0.14 + i * (0.7 / windowCount);
+      g.fillStyle(0x241511, 0.72);
+      g.fillPoints(faceRect(B, R, t, t + 0.075, 22, sill), true);
+      g.fillStyle(0xf0dcae, 0.4);
+      g.fillPoints(faceRect(B, R, t + 0.012, t + 0.063, 17, sill + 2), true);
+    }
+
+    for (let i = 0; i < leftWindows; i += 1) {
+      const t = 0.16 + i * (0.64 / leftWindows);
+      g.fillStyle(0x1d120e, 0.6);
+      g.fillPoints(faceRect(B, L, t, t + 0.085, 20, sill), true);
+      g.fillStyle(0xf0dcae, 0.26);
+      g.fillPoints(faceRect(B, L, t + 0.014, t + 0.071, 15, sill + 2), true);
+    }
   }
 
   if (landmark.style.arches) {
@@ -856,37 +959,66 @@ export function drawBuilding(
   }
 
   // ── Dome ────────────────────────────────────────────────────
+  // Drum, hemisphere, finial. Drawn as a stack so it reads as architecture
+  // rather than an egg resting on the roof.
   if (landmark.style.dome) {
-    const domeR = Math.min(halfW, halfH) * 0.46;
-    const domeY = -H - halfH * 0.4;
+    const r = Math.min(halfW, halfH) * 0.42;
+    const roofY = -H;
+    const drumH = Math.max(9, r * 0.52);
+    const drumTop = roofY - drumH;
+    const domeCy = drumTop - r * 0.62;
+
+    // Hemisphere, then the drum drawn over its lower half.
     g.fillStyle(0xf3e6d2, 1);
-    g.fillEllipse(0, domeY, domeR * 2, domeR * 1.55);
-    g.fillStyle(accent, 0.35);
-    g.fillEllipse(0, domeY + domeR * 0.42, domeR * 2.05, domeR * 0.4);
-    g.fillStyle(0xffffff, 0.18);
-    g.fillEllipse(-domeR * 0.32, domeY - domeR * 0.22, domeR * 0.85, domeR * 0.5);
-    g.lineStyle(3, accent, 1);
-    g.lineBetween(0, domeY - domeR * 0.72, 0, domeY - domeR * 1.5);
+    g.fillEllipse(0, domeCy, r * 2, r * 1.62);
+    g.fillStyle(0x000000, 0.07);
+    g.fillEllipse(r * 0.34, domeCy + r * 0.06, r * 0.95, r * 0.8);
+    g.fillStyle(0xffffff, 0.16);
+    g.fillEllipse(-r * 0.3, domeCy - r * 0.24, r * 0.62, r * 0.4);
+
+    // Drum with its own light and shade.
+    g.fillStyle(wall, 1);
+    g.fillRect(-r * 0.78, drumTop, r * 1.56, drumH + 2);
+    g.fillStyle(wallDark, 1);
+    g.fillRect(0, drumTop, r * 0.78, drumH + 2);
+    g.fillStyle(accent, 0.4);
+    g.fillRect(-r * 0.84, drumTop - 1, r * 1.68, 3);
+
+    // Finial.
+    const tip = domeCy - r * 1.05;
+    g.lineStyle(2.5, accent, 1);
+    g.lineBetween(0, tip, 0, tip - r * 0.55);
     g.fillStyle(accent, 1);
-    g.fillCircle(0, domeY - domeR * 1.55, 4.5);
+    g.fillCircle(0, tip - r * 0.62, 3.6);
   }
 
   // ── Minaret ─────────────────────────────────────────────────
   if (landmark.style.minaret) {
-    const mx = -halfW * 0.84;
-    const baseY = -H + halfH * 0.15;
-    const topY = baseY - H * 0.72;
-    const mw = 13;
+    const mx = -halfW * 0.86;
+    const baseY = -H + halfH * 0.18;
+    const topY = baseY - H * 0.78;
+    const mw = 14;
+
+    // Plinth, shaft, balcony, cap, finial.
+    g.fillStyle(wallDark, 1);
+    g.fillRect(mx - mw * 0.78, baseY - 9, mw * 1.56, 9);
     g.fillStyle(wall, 1);
     g.fillRect(mx - mw / 2, topY, mw, baseY - topY);
     g.fillStyle(wallDark, 1);
     g.fillRect(mx, topY, mw / 2, baseY - topY);
-    g.fillStyle(accent, 0.9);
-    g.fillRect(mx - mw / 2 - 2, topY + (baseY - topY) * 0.35, mw + 4, 4);
+    g.fillStyle(0xf3e6d2, 0.5);
+    g.fillRect(mx - mw / 2, topY, 2, baseY - topY);
+
+    g.fillStyle(accent, 0.85);
+    g.fillRect(mx - mw * 0.86, topY + 5, mw * 1.72, 3);
+    g.fillStyle(0x14100c, 0.25);
+    g.fillRect(mx - mw * 0.86, topY + 8, mw * 1.72, 2);
+
     g.fillStyle(0xf3e6d2, 1);
-    g.fillEllipse(mx, topY, mw * 1.5, mw * 1.15);
+    g.fillEllipse(mx, topY - 1, mw * 1.5, mw * 1.05);
     g.fillStyle(accent, 1);
-    g.fillCircle(mx, topY - mw * 0.72, 3);
+    g.lineBetween(mx, topY - mw * 0.6, mx, topY - mw * 1.15);
+    g.fillCircle(mx, topY - mw * 1.22, 3);
   }
 
   // ── Gate tower ──────────────────────────────────────────────
@@ -951,20 +1083,23 @@ export function drawBuilding(
   // Pin the name to the roof slab so it reads as part of the building rather
   // than as a caption floating on the road in front of it. Labels still live
   // on a dedicated top layer so a nearer building never clips a name.
-  const labelAnchor = { x: screen.x, y: screen.y - H + halfH * 0.16 };
+  const labelAnchor = { x: screen.x, y: screen.y - H };
   const label = scene.add
     .text(labelAnchor.x, labelAnchor.y, landmark.shortLabel.toUpperCase(), {
       fontFamily:
         'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      fontSize: landmark.parentId ? "9px" : "10px",
+      fontSize: landmark.parentId ? "8.5px" : "9.5px",
       fontStyle: "600",
       color: landmark.parentId ? "#e2d3bd" : "#f7ecdd",
-      backgroundColor: "rgba(24,19,16,0.72)",
-      padding: { x: 6, y: 3 },
+      backgroundColor: "rgba(22,17,14,0.66)",
+      padding: { x: 5, y: 2 },
     })
     .setOrigin(0.5, 0.5)
-    .setResolution(2)
-    .setAlpha(landmark.parentId ? 0.85 : 1)
+    // Resolution stays 1: with a 2x texture Phaser draws the label wider than
+    // its reported `width`, so the de-clutter maths and the visible pill drift
+    // apart. The canvas is 1x anyway, so nothing is lost.
+    .setResolution(1)
+    .setAlpha(landmark.parentId ? 0.8 : 1)
     .setDepth(90_000 + screen.y);
 
   // ── Hit area ────────────────────────────────────────────────

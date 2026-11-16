@@ -11,7 +11,7 @@ export function createGame(parent: HTMLElement, options: CampusOptions): Phaser.
   const width = parent.clientWidth || 960;
   const height = parent.clientHeight || 640;
 
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     width,
@@ -38,4 +38,11 @@ export function createGame(parent: HTMLElement, options: CampusOptions): Phaser.
     },
     scene: [BootScene, CampusScene],
   });
+
+  // Dev-only handle for inspecting camera and label state from the console.
+  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+    (window as unknown as { __amuGame?: Phaser.Game }).__amuGame = game;
+  }
+
+  return game;
 }

@@ -10,7 +10,7 @@ export const CAMERA = {
 
 export const COLORS = {
   background: 0x141b11,
-  outerGround: 0x141b11,
+  outerGround: 0x171e12,
   lawn: 0x2e4524,
   lawnDark: 0x263a1e,
   lawnDry: 0x4a4a2a,

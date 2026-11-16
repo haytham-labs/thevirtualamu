@@ -28,6 +28,89 @@ import { usePlayer } from "@/game-mechanics/usePlayer";
 
 const STEPS = ["Your role", "Your AMU story", "Your avatar"] as const;
 
+interface ColourOption {
+  id: string;
+  label: string;
+  hex: string;
+}
+
+/** "sherwani-classic" → "Sherwani classic". */
+function presetLabel(id: string): string {
+  const words = id.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function ColourField({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string;
+  options: ColourOption[];
+  value: string;
+  onPick: (hex: string) => void;
+}) {
+  const selected = options.find((option) => option.hex === value);
+  return (
+    <div className="colour-field">
+      <div className="colour-field-head">
+        <span className="field-label">{label}</span>
+        <span className="colour-value">{selected?.label ?? "Custom"}</span>
+      </div>
+      <div className="swatch-row" role="group" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className="swatch"
+            style={{ background: option.hex }}
+            data-selected={value === option.hex}
+            aria-label={option.label}
+            aria-pressed={value === option.hex}
+            title={option.label}
+            onClick={() => onPick(option.hex)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ToneField({
+  label,
+  tones,
+  value,
+  onPick,
+}: {
+  label: string;
+  tones: string[];
+  value: string;
+  onPick: (hex: string) => void;
+}) {
+  return (
+    <div className="colour-field">
+      <div className="colour-field-head">
+        <span className="field-label">{label}</span>
+      </div>
+      <div className="swatch-row" role="group" aria-label={label}>
+        {tones.map((tone, index) => (
+          <button
+            key={tone}
+            type="button"
+            className="swatch"
+            style={{ background: tone }}
+            data-selected={value === tone}
+            aria-label={`${label} ${index + 1}`}
+            aria-pressed={value === tone}
+            onClick={() => onPick(tone)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function OnboardingWizard() {
   const router = useRouter();
   const { profile, avatar: savedAvatar, hydrated, actions } = usePlayer();
@@ -66,6 +149,8 @@ export function OnboardingWizard() {
   const hall = hallId ? HALLS_BY_ID[hallId] : undefined;
   const department = getDepartment(departmentId);
   const isEditing = Boolean(profile);
+  const activeRole = ROLES.find((item) => item.id === role);
+  const activePreset = avatar.presetId;
 
   const departmentsByFaculty = useMemo(() => {
     const groups = new Map<string, typeof DEPARTMENTS>();
@@ -177,8 +262,8 @@ export function OnboardingWizard() {
   }
 
   return (
-    <div className="container-page py-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="container-page py-8 sm:py-10">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Onboarding · under 60 seconds</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl">
@@ -194,25 +279,28 @@ export function OnboardingWizard() {
         </Link>
       </div>
 
-      <div className="wizard-steps mb-5">
+      <ol className="wizard-steps mb-6" aria-label="Onboarding progress">
         {STEPS.map((label, index) => (
-          <div
+          <li
             key={label}
             className="wizard-step"
             data-active={index === step}
             data-done={index < step}
+            aria-current={index === step ? "step" : undefined}
           >
-            <span className="wizard-dot" aria-hidden>
-              {index < step ? "✓" : index + 1}
+            <span className="wizard-bar" aria-hidden />
+            <span className="wizard-row">
+              <span className="wizard-dot" aria-hidden>
+                {index < step ? "✓" : index + 1}
+              </span>
+              <span className="wizard-label">{label}</span>
             </span>
-            {label}
-            {index < STEPS.length - 1 ? <span className="text-sand-300">—</span> : null}
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="two-col">
-        <section className="card flex flex-col gap-5">
+      <div className="two-col onboarding-grid" data-step={step}>
+        <section className="card onboarding-card flex flex-col gap-6">
           {step === 0 ? (
             <>
               <div>
@@ -221,32 +309,35 @@ export function OnboardingWizard() {
                   Your role sets your badge, your permissions and how Aligs find you.
                 </p>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {ROLES.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setRole(item.id)}
-                    className="rounded-2xl border p-3 text-left transition"
-                    style={{
-                      borderColor: role === item.id ? "#6f3329" : "rgba(111,51,41,0.15)",
-                      background: role === item.id ? "#fff" : "rgba(255,255,255,0.55)",
-                      boxShadow:
-                        role === item.id ? "0 0 0 2px rgba(195,155,69,0.3)" : "none",
-                    }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <Badge tone={item.tone}>{item.label}</Badge>
-                      <span className="font-display text-lg text-sand-300" aria-hidden>
-                        {item.glyph}
+              <div className="role-grid">
+                {ROLES.map((item) => {
+                  const selected = role === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setRole(item.id)}
+                      className="role-card"
+                      data-selected={selected}
+                      aria-pressed={selected}
+                    >
+                      <span className="role-top">
+                        <span className="role-glyph" aria-hidden>
+                          {item.glyph}
+                        </span>
+                        <span className="role-label">{item.label}</span>
+                        <span className="role-check" aria-hidden>
+                          {selected ? "✓" : ""}
+                        </span>
                       </span>
-                    </div>
-                    <p className="mt-2 text-xs text-ink-500">{item.blurb}</p>
-                    <p className="mt-2 text-[11px] font-medium text-sand-700">
-                      {item.can[0]} · {item.can[1]}
-                    </p>
-                  </button>
-                ))}
+                      <span className="role-blurb">{item.blurb}</span>
+                      <span className="role-can">
+                        {item.can[0]}
+                        {item.can[1] ? ` · ${item.can[1]}` : ""}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </>
           ) : null}
@@ -260,104 +351,143 @@ export function OnboardingWizard() {
                 </p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="field sm:col-span-1">
-                  <span className="field-label">Full name *</span>
-                  <input
-                    className="input"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="Ayesha Siddiqui"
-                    autoComplete="name"
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span className="field-label">Email (private)</span>
-                  <input
-                    className="input"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                  />
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Hall / community</span>
-                  <select
-                    className="select"
-                    value={hallId}
-                    onChange={(event) => setHallId(event.target.value)}
-                  >
-                    <option value="">Not a hall resident / prefer not to say</option>
-                    {HALL_GROUPS.map((group) => (
-                      <optgroup key={group.kind} label={group.label}>
-                        {group.halls.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Department / faculty</span>
-                  <select
-                    className="select"
-                    value={departmentId}
-                    onChange={(event) => setDepartmentId(event.target.value)}
-                  >
-                    <option value="">Choose a department</option>
-                    {departmentsByFaculty.map(([faculty, list]) => (
-                      <optgroup key={faculty} label={FACULTY_LABEL[faculty as keyof typeof FACULTY_LABEL]}>
-                        {list.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Batch year</span>
-                  <input
-                    className="input"
-                    inputMode="numeric"
-                    value={batchYear}
-                    onChange={(event) => setBatchYear(event.target.value.replace(/\D/g, "").slice(0, 4))}
-                    placeholder="2019"
-                  />
-                </label>
-
-                <div className="grid grid-cols-2 gap-2">
+              <fieldset className="form-section">
+                <legend>Who you are</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <label className="field">
-                    <span className="field-label">City</span>
+                    <span className="field-label">Full name *</span>
                     <input
                       className="input"
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      placeholder="Bengaluru"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      placeholder="Ayesha Siddiqui"
+                      autoComplete="name"
+                      required
                     />
                   </label>
                   <label className="field">
-                    <span className="field-label">Country</span>
+                    <span className="field-label">Email (private)</span>
                     <input
                       className="input"
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                      placeholder="India"
+                      type="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
                     />
                   </label>
                 </div>
-              </div>
+              </fieldset>
 
-              <div className="rounded-2xl border border-sand-700/15 bg-sand-100/60 p-3">
+              <fieldset className="form-section">
+                <legend>Your AMU years</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="field">
+                    <span className="field-label">Hall / community</span>
+                    <select
+                      className="select"
+                      value={hallId}
+                      onChange={(event) => setHallId(event.target.value)}
+                    >
+                      <option value="">Not a hall resident / prefer not to say</option>
+                      {HALL_GROUPS.map((group) => (
+                        <optgroup key={group.kind} label={group.label}>
+                          {group.halls.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="field">
+                    <span className="field-label">Department / faculty</span>
+                    <select
+                      className="select"
+                      value={departmentId}
+                      onChange={(event) => setDepartmentId(event.target.value)}
+                    >
+                      <option value="">Choose a department</option>
+                      {departmentsByFaculty.map(([faculty, list]) => (
+                        <optgroup
+                          key={faculty}
+                          label={FACULTY_LABEL[faculty as keyof typeof FACULTY_LABEL]}
+                        >
+                          {list.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="field">
+                    <span className="field-label">Batch year</span>
+                    <input
+                      className="input"
+                      inputMode="numeric"
+                      value={batchYear}
+                      onChange={(event) =>
+                        setBatchYear(event.target.value.replace(/\D/g, "").slice(0, 4))
+                      }
+                      placeholder="2019"
+                    />
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="field">
+                      <span className="field-label">City</span>
+                      <input
+                        className="input"
+                        value={city}
+                        onChange={(event) => setCity(event.target.value)}
+                        placeholder="Bengaluru"
+                      />
+                    </label>
+                    <label className="field">
+                      <span className="field-label">Country</span>
+                      <input
+                        className="input"
+                        value={country}
+                        onChange={(event) => setCountry(event.target.value)}
+                        placeholder="India"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div className="verify-box">
+                <div className="verify-head">
+                  <span className="verify-icon" aria-hidden>
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+                      <path
+                        d="M10 2.4 16 4.9v4.6c0 3.7-2.4 6.7-6 8.1-3.6-1.4-6-4.4-6-8.1V4.9L10 2.4Z"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="m7.4 9.9 1.8 1.9 3.5-3.7"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="verify-title">Optional verification</p>
+                    <p className="verify-copy">
+                      We never ask for your AMU password. IDs go into a reviewed queue and
+                      are never shown on your public profile.
+                    </p>
+                  </div>
+                </div>
                 <label className="field">
                   <span className="field-label">{identityLabel}</span>
                   <input
@@ -368,10 +498,6 @@ export function OnboardingWizard() {
                   />
                   <span className="field-hint">{identityHint}</span>
                 </label>
-                <p className="mt-2 text-[11px] text-ink-500">
-                  We never ask for your AMU password. IDs are stored as a queued
-                  verification request and reviewed by the alumni office.
-                </p>
               </div>
 
               {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
@@ -394,16 +520,18 @@ export function OnboardingWizard() {
 
           {step === 2 ? (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-xl">Design your Alig</h2>
-                  <p className="mt-1 text-sm text-ink-500">
-                    Sherwani, Aligarh pajama, caps, department pins and the graduation
-                    stole. This sprite is what walks the campus map.
-                  </p>
-                </div>
+              <div>
+                <h2 className="font-display text-xl">Design your Alig</h2>
+                <p className="mt-1 text-sm text-ink-500">
+                  Sherwani, Aligarh pajama, caps, department pins and the graduation
+                  stole. This sprite is what walks the campus map.
+                </p>
+              </div>
+
+              <div className="preset-head">
+                <span className="field-label">Start from a preset</span>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={randomiseAvatar}>
-                  Surprise me
+                  ✦ Surprise me
                 </button>
               </div>
 
@@ -413,155 +541,147 @@ export function OnboardingWizard() {
                     key={preset.presetId}
                     type="button"
                     role="option"
-                    aria-selected={avatar.presetId === preset.presetId}
+                    aria-selected={activePreset === preset.presetId}
                     className="preset-card"
-                    data-selected={avatar.presetId === preset.presetId}
+                    data-selected={activePreset === preset.presetId}
                     onClick={() => setAvatar(preset)}
                   >
                     <AvatarSprite config={preset} />
-                    <span className="preset-name">
-                      {preset.presetId.replaceAll("-", " ")}
-                    </span>
+                    <span className="preset-name">{presetLabel(preset.presetId)}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="field-label mb-1.5">Sherwani</p>
-                  <div className="flex flex-wrap gap-2">
-                    {SHERWANI_COLOURS.map((colour) => (
-                      <button
-                        key={colour.id}
-                        type="button"
-                        className="swatch"
-                        style={{ background: colour.hex }}
-                        data-selected={avatar.sherwani === colour.hex}
-                        aria-label={colour.label}
-                        title={colour.label}
-                        onClick={() => setAvatar((current) => ({ ...current, sherwani: colour.hex, presetId: "custom" }))}
-                      />
-                    ))}
+              <div className="customiser">
+                <div className="customiser-group">
+                  <ColourField
+                    label="Sherwani"
+                    options={SHERWANI_COLOURS}
+                    value={avatar.sherwani}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, sherwani: hex, presetId: "custom" }))
+                    }
+                  />
+                  <ColourField
+                    label="Stole / accent"
+                    options={ACCENT_COLOURS}
+                    value={avatar.accent}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, accent: hex, presetId: "custom" }))
+                    }
+                  />
+                </div>
+
+                <div className="customiser-group customiser-three">
+                  <ColourField
+                    label="Pajama"
+                    options={PAJAMA_COLOURS}
+                    value={avatar.pajama}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, pajama: hex, presetId: "custom" }))
+                    }
+                  />
+                  <ToneField
+                    label="Skin tone"
+                    tones={SKIN_TONES}
+                    value={avatar.skin}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, skin: hex, presetId: "custom" }))
+                    }
+                  />
+                  <ToneField
+                    label="Hair"
+                    tones={HAIR_TONES}
+                    value={avatar.hair}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, hair: hex, presetId: "custom" }))
+                    }
+                  />
+                </div>
+
+                <div className="customiser-group">
+                  <div className="customiser-field">
+                    <span className="field-label">Headwear</span>
+                    <div className="chip-row" role="group" aria-label="Headwear">
+                      {CAP_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className="chip"
+                          data-active={avatar.cap === option.id}
+                          aria-pressed={avatar.cap === option.id}
+                          onClick={() =>
+                            setAvatar((current) => ({
+                              ...current,
+                              cap: option.id,
+                              presetId: "custom",
+                            }))
+                          }
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="customiser-field">
+                    <span className="field-label">Department pin</span>
+                    <div className="chip-row" role="group" aria-label="Department pin">
+                      {PIN_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className="chip"
+                          data-active={avatar.pin === option.id}
+                          aria-pressed={avatar.pin === option.id}
+                          onClick={() =>
+                            setAvatar((current) => ({
+                              ...current,
+                              pin: option.id,
+                              presetId: "custom",
+                            }))
+                          }
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <p className="field-label mb-1.5">Stole / accent</p>
-                  <div className="flex flex-wrap gap-2">
-                    {ACCENT_COLOURS.map((colour) => (
-                      <button
-                        key={colour.id}
-                        type="button"
-                        className="swatch"
-                        style={{ background: colour.hex }}
-                        data-selected={avatar.accent === colour.hex}
-                        aria-label={colour.label}
-                        title={colour.label}
-                        onClick={() => setAvatar((current) => ({ ...current, accent: colour.hex, presetId: "custom" }))}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="field-label mb-1.5">Skin tone</p>
-                  <div className="flex flex-wrap gap-2">
-                    {SKIN_TONES.map((tone) => (
-                      <button
-                        key={tone}
-                        type="button"
-                        className="swatch"
-                        style={{ background: tone }}
-                        data-selected={avatar.skin === tone}
-                        aria-label="Skin tone"
-                        onClick={() => setAvatar((current) => ({ ...current, skin: tone, presetId: "custom" }))}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="field-label mb-1.5">Hair</p>
-                  <div className="flex flex-wrap gap-2">
-                    {HAIR_TONES.map((tone) => (
-                      <button
-                        key={tone}
-                        type="button"
-                        className="swatch"
-                        style={{ background: tone }}
-                        data-selected={avatar.hair === tone}
-                        aria-label="Hair colour"
-                        onClick={() => setAvatar((current) => ({ ...current, hair: tone, presetId: "custom" }))}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="field-label mb-1.5">Pajama</p>
-                  <div className="flex flex-wrap gap-2">
-                    {PAJAMA_COLOURS.map((colour) => (
-                      <button
-                        key={colour.id}
-                        type="button"
-                        className="swatch"
-                        style={{ background: colour.hex }}
-                        data-selected={avatar.pajama === colour.hex}
-                        aria-label={colour.label}
-                        title={colour.label}
-                        onClick={() => setAvatar((current) => ({ ...current, pajama: colour.hex, presetId: "custom" }))}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="field-label mb-1.5">Headwear</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {CAP_OPTIONS.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        className="chip"
-                        data-active={avatar.cap === option.id}
-                        onClick={() => setAvatar((current) => ({ ...current, cap: option.id, presetId: "custom" }))}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="sm:col-span-2">
-                  <p className="field-label mb-1.5">Department pin</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PIN_OPTIONS.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        className="chip"
-                        data-active={avatar.pin === option.id}
-                        onClick={() => setAvatar((current) => ({ ...current, pin: option.id, presetId: "custom" }))}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-4 sm:col-span-2">
-                  <label className="flex items-center gap-2 text-sm text-ink-700">
+
+                <div className="customiser-group toggle-group">
+                  <label className="toggle-row">
+                    <span>
+                      <span className="toggle-title">Graduation stole</span>
+                      <span className="toggle-hint">Draped over the sherwani</span>
+                    </span>
                     <input
                       type="checkbox"
+                      className="toggle-input"
                       checked={avatar.stole}
                       onChange={(event) =>
                         setAvatar((current) => ({ ...current, stole: event.target.checked }))
                       }
                     />
-                    Graduation stole
+                    <span className="toggle-track" aria-hidden>
+                      <span className="toggle-thumb" />
+                    </span>
                   </label>
-                  <label className="flex items-center gap-2 text-sm text-ink-700">
+                  <label className="toggle-row">
+                    <span>
+                      <span className="toggle-title">Spectacles</span>
+                      <span className="toggle-hint">Fine frames, no glare</span>
+                    </span>
                     <input
                       type="checkbox"
+                      className="toggle-input"
                       checked={avatar.spectacles}
                       onChange={(event) =>
                         setAvatar((current) => ({ ...current, spectacles: event.target.checked }))
                       }
                     />
-                    Spectacles
+                    <span className="toggle-track" aria-hidden>
+                      <span className="toggle-thumb" />
+                    </span>
                   </label>
                 </div>
               </div>
@@ -569,12 +689,13 @@ export function OnboardingWizard() {
           ) : null}
 
           {error ? (
-            <p role="alert" className="rounded-xl border border-sand-600/30 bg-sand-100 px-3 py-2 text-sm text-sand-800">
+            <p role="alert" className="form-error">
+              <span aria-hidden>!</span>
               {error}
             </p>
           ) : null}
 
-          <div className="mt-auto flex items-center justify-between gap-3 border-t border-sand-700/12 pt-4">
+          <div className="wizard-actions">
             <button
               type="button"
               className="btn btn-ghost btn-sm"
@@ -583,6 +704,13 @@ export function OnboardingWizard() {
             >
               Back
             </button>
+            <span className="wizard-actions-note">
+              {step === 0
+                ? "Step 1 of 3"
+                : step === 1
+                  ? "Step 2 of 3 · nothing is public yet"
+                  : "Step 3 of 3 · your sprite is ready"}
+            </span>
             {step < 2 ? (
               <button type="button" className="btn btn-primary" onClick={next}>
                 Continue
@@ -595,44 +723,68 @@ export function OnboardingWizard() {
           </div>
         </section>
 
-        <aside className="flex flex-col gap-4">
-          <div className="card">
-            <p className="eyebrow mb-3">Your Alig card</p>
-            <div className="avatar-stage">
-              <AvatarSprite config={avatar} title={`${name || "Your"} avatar`} />
+        <aside className="onboarding-aside">
+          <div className="card pass-card">
+            <div className="pass-head">
+              <p className="eyebrow">Your Alig card</p>
+              <span className="pass-live">
+                <span className="live-dot" aria-hidden /> Live preview
+              </span>
             </div>
-            <div className="mt-3">
+
+            <div className="avatar-stage">
+              <span className="avatar-halo" aria-hidden />
+              <AvatarSprite config={avatar} title={`${name || "Your"} avatar`} />
+              <span className="avatar-caption">On campus · Bab-e-Syed</span>
+            </div>
+
+            <div className="pass-body">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-display text-lg">{name || "Your name"}</h3>
-                <Badge tone={ROLES.find((item) => item.id === role)?.tone ?? "neutral"}>
-                  {ROLES.find((item) => item.id === role)?.label ?? role}
-                </Badge>
+                <Badge tone={activeRole?.tone ?? "neutral"}>{activeRole?.label ?? role}</Badge>
               </div>
               <p className="mt-1 text-sm text-ink-500">
                 {department?.name ?? hall?.name ?? "AMU community"}
               </p>
-              <p className="mt-1 text-xs text-ink-400">
+              <p className="pass-meta">
                 {[hall?.shortName, department?.shortName, batchYear ? `Batch ${batchYear}` : null, city]
                   .filter(Boolean)
                   .join(" · ") || "Hall, department and city will appear here"}
               </p>
               {hall ? (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-sand-700">
+                <p className="pass-vibe">
                   <span className="h-2 w-2 rounded-full" style={{ background: hall.color }} aria-hidden />
                   {hall.vibe}
                 </p>
               ) : null}
             </div>
+
+            <div className="pass-foot">
+              <span>Level 1 · Alig</span>
+              <span className="pass-xp">+40 XP on arrival</span>
+            </div>
           </div>
 
-          <div className="card card-tight bg-sand-100/70">
+          <div className="card card-tight onboarding-next">
             <p className="text-xs font-semibold text-ink-700">What happens next</p>
-            <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-ink-500">
-              <li>· Your profile is saved locally so you can walk the map immediately.</li>
-              <li>· Verification IDs sit in a reviewed queue — no automatic access is granted.</li>
-              <li>· You start at Bab-e-Syed with 40 XP for joining and designing an avatar.</li>
-              <li>· Hall XP counts toward the inter-hall leaderboard from your first quest.</li>
-            </ul>
+            <ol className="next-list">
+              <li>
+                <span aria-hidden>1</span>
+                Your profile is saved locally, so you can walk the map immediately.
+              </li>
+              <li>
+                <span aria-hidden>2</span>
+                Verification IDs sit in a reviewed queue. No automatic access is granted.
+              </li>
+              <li>
+                <span aria-hidden>3</span>
+                You start at Bab-e-Syed with 40 XP for joining and designing an avatar.
+              </li>
+              <li>
+                <span aria-hidden>4</span>
+                Hall XP counts toward the inter-hall leaderboard from your first quest.
+              </li>
+            </ol>
           </div>
 
           {isEditing ? (
