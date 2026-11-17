@@ -16,9 +16,15 @@
  * shape carries a thin contour so the drawing stays crisp at 350 px in the
  * customiser while still reading at 28 px in the HUD. Light comes from the
  * right, like the campus buildings.
+ *
+ * Portraits (`config.face`) replace only the head: the prepared memoji image is
+ * dropped in above the collar, and the neck and hands are tinted to match it.
+ * Everything below the collar is still drawn here, so an Alig's sherwani,
+ * pyjama, stole and pin are identical whether they picked a portrait or not.
  */
 
 import type { AvatarConfig, PinStyle } from "@amu/config";
+import { getFace } from "@amu/config";
 
 const WIDTH = 120;
 const HEIGHT = 160;
@@ -89,6 +95,12 @@ export interface AvatarArtOptions {
   className?: string;
   /** Draw the soft contact shadow under the feet. */
   shadow?: boolean;
+  /**
+   * Resolved URL for the portrait. React leaves this unset and the public path
+   * is used directly; Phaser passes a data URI, because an SVG loaded as an
+   * image cannot fetch external files.
+   */
+  faceHref?: string;
 }
 
 /**
@@ -99,7 +111,22 @@ export interface AvatarArtOptions {
 export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions = {}): string {
   const { title = "Alig avatar", className, shadow = true } = options;
 
-  const skin = config.skin;
+  const face = getFace(config.face);
+  const faceHref = face ? (options.faceHref ?? face.src) : undefined;
+  const portrait =
+    face && faceHref
+      ? {
+          ...face,
+          href: faceHref,
+          width: face.height * face.aspect,
+          x: 60 - (face.height * face.aspect) / 2,
+          y: face.bottom - face.height,
+        }
+      : undefined;
+
+  // The portrait already carries a face, hair, glasses and its own skin. The
+  // body is recoloured to the portrait's tone so neck and hands match.
+  const skin = portrait ? portrait.skin : config.skin;
   const skinLight = shade(skin, 0.12);
   const skinShade = shade(skin, -0.15);
   const skinDeep = shade(skin, -0.32);
@@ -138,8 +165,11 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
 
   /* ── Headwear ─────────────────────────────────────────────── */
 
+  // A portrait already has hair and headwear of its own.
+  const capStyle = portrait ? "none" : config.cap;
+
   const cap =
-    config.cap === "amu-cap"
+    capStyle === "amu-cap"
       ? `
   <g>
     <path d="M41.4 23C41.4 11.8 49.6 5 60 5C70.4 5 78.6 11.8 78.6 23Z" fill="${capBase}"/>
@@ -151,7 +181,7 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
     <circle cx="60" cy="17.6" r="2.1" fill="${accent}"/>
     <circle cx="60" cy="17.6" r="0.9" fill="${accentShade}"/>
   </g>`
-      : config.cap === "grad-cap"
+      : capStyle === "grad-cap"
         ? `
   <g>
     <path d="M43.6 19.4Q60 13.4 76.4 19.4L76.4 26.8Q60 21.8 43.6 26.8Z" fill="${capBase}"/>
@@ -166,7 +196,7 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
     <circle cx="90.2" cy="27.4" r="1.9" fill="${accent}"/>
     <circle cx="90.2" cy="27.4" r="2.7" fill="none" stroke="${accentShade}" stroke-width="0.5" opacity="0.55"/>
   </g>`
-        : config.cap === "turban"
+        : capStyle === "turban"
           ? `
   <g>
     <path d="M37.8 25.8C37.4 14.6 47.2 7.2 60 7.2C72.8 7.2 82.6 14.6 82.2 25.8C74.8 21 66.8 18.8 60 18.8C53.2 18.8 45.2 21 37.8 25.8Z" fill="${accent}"/>
@@ -180,7 +210,7 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
 
   /* ── Spectacles ───────────────────────────────────────────── */
 
-  const specs = config.spectacles
+  const specs = config.spectacles && !portrait
     ? `
   <g fill="none" stroke="#2b2320" stroke-width="1.2" stroke-linejoin="round" opacity="0.94">
     <rect x="46.4" y="34" width="11.2" height="9.4" rx="4.1"/>
@@ -299,9 +329,17 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
   <path d="M36 111.6Q38.6 112.4 40.6 111" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
   <path d="M84 111.6Q81.4 112.4 79.4 111" stroke="${skinDeep}" stroke-width="0.8" fill="none" opacity="0.16" stroke-linecap="round"/>
 
+  <!-- portrait head: sits over the collar, under the stole -->
+  ${
+    portrait
+      ? `<image href="${escapeAttr(portrait.href)}" x="${portrait.x.toFixed(2)}" y="${portrait.y.toFixed(2)}" width="${portrait.width.toFixed(2)}" height="${portrait.height}" preserveAspectRatio="xMidYMax meet"/>`
+      : ""
+  }
+
   <!-- stole over the coat, under the pin -->
   ${stole}
 
+  ${portrait ? "" : `
   <!-- ears -->
   <ellipse cx="39.4" cy="40.2" rx="3.1" ry="4.5" fill="${skinShade}"/>
   <ellipse cx="80.6" cy="40.2" rx="3.1" ry="4.5" fill="${skinShade}"/>
@@ -350,6 +388,7 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
   <path d="M47.2 24.4Q54.8 21 62.4 22.6" stroke="${hairLight}" stroke-width="1.8" fill="none" opacity="0.22" stroke-linecap="round"/>
   <path d="M40 39.2Q40.6 43.4 42.8 45.6" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M80 39.2Q79.4 43.4 77.2 45.6" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  `}
 
   ${specs}
 
@@ -360,6 +399,40 @@ export function avatarSvgMarkup(config: AvatarConfig, options: AvatarArtOptions 
 }
 
 /** Data URI for Phaser / `<img>` use. */
-export function avatarDataUri(config: AvatarConfig): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(avatarSvgMarkup(config))}`;
+export function avatarDataUri(config: AvatarConfig, options: AvatarArtOptions = {}): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(avatarSvgMarkup(config, options))}`;
+}
+
+/**
+ * Fetch a portrait and inline it as a data URI.
+ *
+ * An SVG loaded through `<img>` or a canvas cannot fetch external resources
+ * (browsers treat it as a privacy boundary), so Phaser has to bake the image
+ * into the markup before rasterising. Cached per URL.
+ */
+const faceDataUris = new Map<string, Promise<string>>();
+
+export function faceDataUri(src: string): Promise<string> {
+  const cached = faceDataUris.get(src);
+  if (cached) return cached;
+
+  const loading = fetch(src)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Portrait ${src} failed: ${response.status}`);
+      return response.blob();
+    })
+    .then(
+      (blob) =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error ?? new Error("Portrait read failed"));
+          reader.readAsDataURL(blob);
+        }),
+    );
+
+  faceDataUris.set(src, loading);
+  // A failed fetch should not poison the cache forever.
+  loading.catch(() => faceDataUris.delete(src));
+  return loading;
 }

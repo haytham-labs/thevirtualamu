@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
+import { getFace } from "@amu/config";
 import type { AvatarConfig } from "@amu/config";
-import { avatarDataUri } from "../../lib/avatar-art";
+import { avatarDataUri, faceDataUri } from "../../lib/avatar-art";
 import { AVATAR } from "../theme";
 
 export interface AvatarActor {
@@ -24,33 +25,51 @@ function hash(value: string): string {
  * Rasterise the shared avatar SVG into a Phaser texture.
  *
  * The same markup backs the onboarding preview, so the sprite on the map is
- * literally the same drawing: same face, same collar, same stole. The texture
- * is cached per configuration, and a 1×1 placeholder keeps the actor usable
- * for the frame or two before the SVG decodes.
+ * literally the same drawing: same face, same collar, same stole. A portrait
+ * is fetched once and inlined, because an SVG loaded as an image cannot fetch
+ * external files. The texture is cached per resolved markup.
  */
-function applyAvatarTexture(
+async function applyAvatarTexture(
   scene: Phaser.Scene,
   image: Phaser.GameObjects.Image,
   config: AvatarConfig,
-): void {
-  const uri = avatarDataUri(config);
+): Promise<void> {
+  const face = getFace(config.face);
+  let faceHref: string | undefined;
+
+  if (face) {
+    try {
+      faceHref = await faceDataUri(face.src);
+    } catch {
+      // Offline or missing file: fall back to the drawn vector face.
+      config = { ...config, face: undefined };
+    }
+  }
+
+  const uri = avatarDataUri(config, { faceHref });
   const key = `amu-avatar-${hash(uri)}`;
 
   if (scene.textures.exists(key)) {
-    image.setTexture(key);
+    if (image.active) image.setTexture(key);
     return;
   }
 
-  const svg = new Image();
-  svg.onload = () => {
-    if (!scene.textures.exists(key)) {
-      scene.textures.addImage(key, svg);
-    }
-    if (image.active) {
-      image.setTexture(key);
-    }
-  };
-  svg.src = uri;
+  await new Promise<void>((resolve) => {
+    const svg = new Image();
+    svg.onload = () => {
+      try {
+        if (!scene.textures.exists(key)) {
+          scene.textures.addImage(key, svg);
+        }
+        if (image.active) image.setTexture(key);
+      } catch {
+        // Scene shut down while the SVG was decoding.
+      }
+      resolve();
+    };
+    svg.onerror = () => resolve();
+    svg.src = uri;
+  });
 }
 
 /**
@@ -79,7 +98,7 @@ export function createAvatar(
     .setOrigin(0.5, 0.95)
     .setScale(AVATAR.scale);
 
-  applyAvatarTexture(scene, image, config);
+  void applyAvatarTexture(scene, image, config);
 
   sprite.add(image);
   root.add(sprite);

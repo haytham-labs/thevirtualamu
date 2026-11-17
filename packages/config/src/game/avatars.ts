@@ -10,6 +10,7 @@
  */
 
 export type CapStyle = "amu-cap" | "grad-cap" | "turban" | "none";
+export type FaceId = "memo-1" | "memo-6" | "memo-10" | "memo-20" | "memo-24";
 export type PinStyle =
   | "none"
   | "zhcet"
@@ -31,6 +32,102 @@ export interface AvatarConfig {
   pin: PinStyle;
   stole: boolean;
   spectacles: boolean;
+  /**
+   * Portrait id for the face. Optional so configs saved before portraits
+   * existed keep working — they fall back to the drawn vector face.
+   */
+  face?: FaceId;
+}
+
+/**
+ * A portrait from the Alohe memoji set, prepared for the avatar sprite
+ * (`apps/web/public/avatars/`). The body is still drawn by us; the portrait
+ * only supplies the head.
+ */
+export interface AvatarFace {
+  id: FaceId;
+  label: string;
+  /** Which group the portrait belongs to, used when assigning demo people. */
+  group: "women" | "men";
+  /** Public path, used directly by React. Phaser inlines it as a data URI. */
+  src: string;
+  /** Trimmed width ÷ height. */
+  aspect: number;
+  /** Height in avatar viewbox units (the sprite is 120 × 160). */
+  height: number;
+  /** Bottom edge in avatar viewbox units — sits just above the coat. */
+  bottom: number;
+  /** Neck and hand tone sampled from the portrait, so the body matches. */
+  skin: string;
+}
+
+/** Portrait geometry is tuned per face: memo_6 has more hair, memo_1 a raised hand. */
+export const AVATAR_FACES: AvatarFace[] = [
+  {
+    id: "memo-10",
+    label: "Hijab portrait",
+    group: "women",
+    src: "/avatars/memo-10.webp",
+    aspect: 0.769,
+    height: 54,
+    bottom: 70.4,
+    skin: "#b98a6d",
+  },
+  {
+    id: "memo-20",
+    label: "Spectacled portrait",
+    group: "women",
+    src: "/avatars/memo-20.webp",
+    aspect: 0.872,
+    height: 52,
+    bottom: 70.4,
+    skin: "#d8a992",
+  },
+  {
+    id: "memo-6",
+    label: "Silver-haired portrait",
+    group: "women",
+    src: "/avatars/memo-6.webp",
+    aspect: 0.862,
+    height: 56,
+    bottom: 70.4,
+    skin: "#e6c0ac",
+  },
+  {
+    id: "memo-1",
+    label: "Grey-haired portrait",
+    group: "men",
+    src: "/avatars/memo-1.webp",
+    aspect: 0.741,
+    height: 55,
+    bottom: 70.4,
+    skin: "#e3c9a9",
+  },
+  {
+    id: "memo-24",
+    label: "Green-framed portrait",
+    group: "men",
+    src: "/avatars/memo-24.webp",
+    aspect: 0.764,
+    height: 52,
+    bottom: 70.4,
+    skin: "#d9b492",
+  },
+];
+
+export function getFace(id?: string | null): AvatarFace | undefined {
+  return id ? AVATAR_FACES.find((face) => face.id === id) : undefined;
+}
+
+/** Apply (or clear) a portrait, keeping the rest of the outfit untouched. */
+export function withFace(config: AvatarConfig, id?: FaceId | null): AvatarConfig {
+  const face = getFace(id);
+  if (!face) {
+    const next = { ...config };
+    delete next.face;
+    return next;
+  }
+  return { ...config, face: face.id };
 }
 
 /** Viewbox is 120 × 160. Both renderers scale from these units. */
@@ -117,6 +214,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "none",
     stole: false,
     spectacles: false,
+    face: "memo-24",
   },
   {
     presetId: "zhcet-blazer",
@@ -129,6 +227,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "zhcet",
     stole: false,
     spectacles: true,
+    face: "memo-1",
   },
   {
     presetId: "library-scholar",
@@ -141,6 +240,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "arts",
     stole: false,
     spectacles: true,
+    face: "memo-20",
   },
   {
     presetId: "nrsc-day-scholar",
@@ -153,6 +253,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "science",
     stole: false,
     spectacles: false,
+    face: "memo-1",
   },
   {
     presetId: "faculty-formal",
@@ -165,6 +266,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "jnmch",
     stole: true,
     spectacles: true,
+    face: "memo-6",
   },
   {
     presetId: "graduation-day",
@@ -177,6 +279,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "management",
     stole: true,
     spectacles: false,
+    face: "memo-24",
   },
   {
     presetId: "mushaira-evening",
@@ -189,6 +292,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "law",
     stole: false,
     spectacles: false,
+    face: "memo-1",
   },
   {
     presetId: "women-sherwani",
@@ -201,6 +305,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     pin: "womens",
     stole: true,
     spectacles: false,
+    face: "memo-10",
   },
 ];
 
@@ -211,6 +316,6 @@ export function getPreset(id: string): AvatarConfig {
   return AVATAR_PRESETS.find((preset) => preset.presetId === id) ?? DEFAULT_AVATAR;
 }
 
-export function avatarSeed(config: Pick<AvatarConfig, "presetId" | "sherwani" | "cap">): string {
-  return `${config.presetId}:${config.sherwani}:${config.cap}`;
+export function avatarSeed(config: Pick<AvatarConfig, "presetId" | "sherwani" | "cap" | "face">): string {
+  return `${config.presetId}:${config.sherwani}:${config.cap}:${config.face ?? "drawn"}`;
 }

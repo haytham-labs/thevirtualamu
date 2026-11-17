@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ACCENT_COLOURS,
+  AVATAR_FACES,
   AVATAR_PRESETS,
   CAP_OPTIONS,
   DEFAULT_AVATAR,
@@ -19,6 +20,8 @@ import {
   SHERWANI_COLOURS,
   SKIN_TONES,
   getDepartment,
+  getFace,
+  withFace,
 } from "@amu/config";
 import type { AvatarConfig } from "@amu/config";
 import type { Role } from "@amu/shared";
@@ -151,6 +154,7 @@ export function OnboardingWizard() {
   const isEditing = Boolean(profile);
   const activeRole = ROLES.find((item) => item.id === role);
   const activePreset = avatar.presetId;
+  const activeFace = getFace(avatar.face);
 
   const departmentsByFaculty = useMemo(() => {
     const groups = new Map<string, typeof DEPARTMENTS>();
@@ -252,11 +256,13 @@ export function OnboardingWizard() {
 
   function randomiseAvatar() {
     const preset = AVATAR_PRESETS[Math.floor(Math.random() * AVATAR_PRESETS.length)];
+    const face = AVATAR_FACES[Math.floor(Math.random() * AVATAR_FACES.length)];
     setAvatar({
       ...preset,
       presetId: "custom",
+      face: face.id,
+      skin: face.skin,
       sherwani: SHERWANI_COLOURS[Math.floor(Math.random() * SHERWANI_COLOURS.length)].hex,
-      skin: SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)],
       accent: ACCENT_COLOURS[Math.floor(Math.random() * ACCENT_COLOURS.length)].hex,
     });
   }
@@ -523,8 +529,8 @@ export function OnboardingWizard() {
               <div>
                 <h2 className="font-display text-xl">Design your Alig</h2>
                 <p className="mt-1 text-sm text-ink-500">
-                  Sherwani, Aligarh pajama, caps, department pins and the graduation
-                  stole. This sprite is what walks the campus map.
+                  Pick a face, then dress it in sherwani, Aligarh pyjama, a department
+                  pin and the graduation stole. This sprite is what walks the campus map.
                 </p>
               </div>
 
@@ -553,6 +559,69 @@ export function OnboardingWizard() {
               </div>
 
               <div className="customiser">
+                <div className="customiser-group face-group">
+                  <div className="customiser-field">
+                    <div className="colour-field-head">
+                      <span className="field-label">Face</span>
+                      <span className="colour-value">
+                        {activeFace ? activeFace.label : "Drawn illustration"}
+                      </span>
+                    </div>
+                    <div className="face-row" role="group" aria-label="Avatar face">
+                      <button
+                        type="button"
+                        className="face-chip"
+                        data-active={!avatar.face}
+                        aria-pressed={!avatar.face}
+                        onClick={() =>
+                          setAvatar((current) => ({
+                            ...withFace(current, null),
+                            presetId: "custom",
+                          }))
+                        }
+                      >
+                        <span className="face-chip-art" aria-hidden>
+                          <AvatarSprite config={{ ...avatar, face: undefined }} />
+                        </span>
+                        <span className="face-chip-name">Drawn</span>
+                      </button>
+                      {AVATAR_FACES.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className="face-chip"
+                          data-active={avatar.face === option.id}
+                          aria-pressed={avatar.face === option.id}
+                          aria-label={option.label}
+                          onClick={() =>
+                            setAvatar((current) => ({
+                              ...withFace(current, option.id),
+                              presetId: "custom",
+                            }))
+                          }
+                        >
+                          <span className="face-chip-art">
+                            <img
+                              src={option.src}
+                              alt=""
+                              width={Math.round(38 * option.aspect)}
+                              height={38}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </span>
+                          <span className="face-chip-name">{option.label.split(" ")[0]}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <span className="field-hint">
+                      {activeFace
+                        ? "Neck and hands follow the portrait's tone. Sherwani, stole and pin stay yours."
+                        : "The original hand-drawn Alig, with skin, hair and headwear controls."}
+                    </span>
+                  </div>
+                </div>
+
                 <div className="customiser-group">
                   <ColourField
                     label="Sherwani"
@@ -581,48 +650,54 @@ export function OnboardingWizard() {
                       setAvatar((current) => ({ ...current, pajama: hex, presetId: "custom" }))
                     }
                   />
-                  <ToneField
-                    label="Skin tone"
-                    tones={SKIN_TONES}
-                    value={avatar.skin}
-                    onPick={(hex) =>
-                      setAvatar((current) => ({ ...current, skin: hex, presetId: "custom" }))
-                    }
-                  />
-                  <ToneField
-                    label="Hair"
-                    tones={HAIR_TONES}
-                    value={avatar.hair}
-                    onPick={(hex) =>
-                      setAvatar((current) => ({ ...current, hair: hex, presetId: "custom" }))
-                    }
-                  />
+                  {!avatar.face ? (
+                    <>
+                      <ToneField
+                        label="Skin tone"
+                        tones={SKIN_TONES}
+                        value={avatar.skin}
+                        onPick={(hex) =>
+                          setAvatar((current) => ({ ...current, skin: hex, presetId: "custom" }))
+                        }
+                      />
+                      <ToneField
+                        label="Hair"
+                        tones={HAIR_TONES}
+                        value={avatar.hair}
+                        onPick={(hex) =>
+                          setAvatar((current) => ({ ...current, hair: hex, presetId: "custom" }))
+                        }
+                      />
+                    </>
+                  ) : null}
                 </div>
 
                 <div className="customiser-group">
-                  <div className="customiser-field">
-                    <span className="field-label">Headwear</span>
-                    <div className="chip-row" role="group" aria-label="Headwear">
-                      {CAP_OPTIONS.map((option) => (
-                        <button
-                          key={option.id}
-                          type="button"
-                          className="chip"
-                          data-active={avatar.cap === option.id}
-                          aria-pressed={avatar.cap === option.id}
-                          onClick={() =>
-                            setAvatar((current) => ({
-                              ...current,
-                              cap: option.id,
-                              presetId: "custom",
-                            }))
-                          }
-                        >
-                          {option.label}
-                        </button>
-                      ))}
+                  {!avatar.face ? (
+                    <div className="customiser-field">
+                      <span className="field-label">Headwear</span>
+                      <div className="chip-row" role="group" aria-label="Headwear">
+                        {CAP_OPTIONS.map((option) => (
+                          <button
+                            key={option.id}
+                            type="button"
+                            className="chip"
+                            data-active={avatar.cap === option.id}
+                            aria-pressed={avatar.cap === option.id}
+                            onClick={() =>
+                              setAvatar((current) => ({
+                                ...current,
+                                cap: option.id,
+                                presetId: "custom",
+                              }))
+                            }
+                          >
+                            {option.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                   <div className="customiser-field">
                     <span className="field-label">Department pin</span>
                     <div className="chip-row" role="group" aria-label="Department pin">
@@ -666,23 +741,25 @@ export function OnboardingWizard() {
                       <span className="toggle-thumb" />
                     </span>
                   </label>
-                  <label className="toggle-row">
-                    <span>
-                      <span className="toggle-title">Spectacles</span>
-                      <span className="toggle-hint">Fine frames, no glare</span>
-                    </span>
-                    <input
-                      type="checkbox"
-                      className="toggle-input"
-                      checked={avatar.spectacles}
-                      onChange={(event) =>
-                        setAvatar((current) => ({ ...current, spectacles: event.target.checked }))
-                      }
-                    />
-                    <span className="toggle-track" aria-hidden>
-                      <span className="toggle-thumb" />
-                    </span>
-                  </label>
+                  {!avatar.face ? (
+                    <label className="toggle-row">
+                      <span>
+                        <span className="toggle-title">Spectacles</span>
+                        <span className="toggle-hint">Fine frames, no glare</span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        className="toggle-input"
+                        checked={avatar.spectacles}
+                        onChange={(event) =>
+                          setAvatar((current) => ({ ...current, spectacles: event.target.checked }))
+                        }
+                      />
+                      <span className="toggle-track" aria-hidden>
+                        <span className="toggle-thumb" />
+                      </span>
+                    </label>
+                  ) : null}
                 </div>
               </div>
             </>

@@ -1603,6 +1603,66 @@ button {
   color: var(--color-ink-600);
 }
 
+/* Face picker ------------------------------------------------- */
+.face-group .customiser-field {
+  grid-column: 1 / -1;
+}
+.face-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.1rem 0.1rem 0.4rem;
+  scroll-snap-type: x proximity;
+}
+.face-chip {
+  flex: none;
+  width: 68px;
+  padding: 0.35rem 0.3rem 0.4rem;
+  border-radius: 14px;
+  border: 1px solid rgba(111, 51, 41, 0.15);
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  scroll-snap-align: start;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.face-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(140, 68, 54, 0.32);
+}
+.face-chip[data-active="true"] {
+  border-color: var(--color-sand-600);
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(195, 155, 69, 0.35);
+}
+.face-chip-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 44px;
+  width: 100%;
+}
+.face-chip-art img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+.face-chip-art svg {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+.face-chip-name {
+  font-size: 0.63rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-ink-600);
+  white-space: nowrap;
+}
+
 /* Customiser -------------------------------------------------- */
 .customiser {
   display: flex;

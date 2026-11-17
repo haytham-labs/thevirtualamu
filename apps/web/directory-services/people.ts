@@ -1,12 +1,14 @@
 import {
+  AVATAR_FACES,
   AVATAR_PRESETS,
   DEPARTMENTS,
   DEPARTMENTS_BY_ID,
   HALLS,
   HALLS_BY_ID,
   getLandmark,
+  withFace,
 } from "@amu/config";
-import type { AvatarConfig, Landmark } from "@amu/config";
+import type { AvatarConfig, FaceId, Landmark } from "@amu/config";
 import type { Role } from "@amu/shared";
 import { hashUnit, mulberry32 } from "@amu/shared";
 
@@ -43,6 +45,28 @@ const LAST_NAMES = [
   "Akhtar", "Zaidi", "Mirza", "Sheikh", "Hashmi", "Naqvi", "Basit", "Nizami",
   "Alvi", "Chishti", "Suhail", "Parvez", "Mehta", "Sharma", "Verma", "Iyer",
 ];
+
+/**
+ * The demo directory is generated, so give each person a portrait that matches
+ * their first name. Curated profiles are assigned by hand.
+ */
+const FEMININE_NAMES = new Set([
+  "Ayesha", "Zoya", "Sara", "Mariam", "Fatima", "Alina", "Nida", "Sana", "Rukhsar",
+  "Iqra", "Areeba", "Mehreen", "Hiba", "Anam", "Sadia", "Tanya", "Nashrah", "Yusra",
+  "Aiman", "Kashish", "Shreya", "Noor", "Sabah", "Maha", "Rida", "Zainab",
+]);
+
+const WOMEN_FACE_IDS: FaceId[] = AVATAR_FACES.filter((face) => face.group === "women").map(
+  (face) => face.id,
+);
+const MEN_FACE_IDS: FaceId[] = AVATAR_FACES.filter((face) => face.group === "men").map(
+  (face) => face.id,
+);
+
+function faceForName(name: string): FaceId {
+  const pool = FEMININE_NAMES.has(name.split(" ")[0] ?? "") ? WOMEN_FACE_IDS : MEN_FACE_IDS;
+  return pool[Math.floor(hashUnit(`face:${name}`) * pool.length) % pool.length];
+}
 
 const CITIES: { city: string; country: string }[] = [
   { city: "Aligarh", country: "India" },
@@ -127,7 +151,10 @@ function makePeople(count: number): Person[] {
     const last = pick(rand, LAST_NAMES);
     const batchYear = 1978 + Math.floor(rand() * 47);
     const company = role === "student" ? undefined : pick(rand, COMPANIES);
-    const preset = AVATAR_PRESETS[index % AVATAR_PRESETS.length];
+    const preset = withFace(
+      AVATAR_PRESETS[index % AVATAR_PRESETS.length],
+      faceForName(`${first} ${last}`),
+    );
 
     // Most people are near their department; a third float around social spots.
     const socialSpots = ["strachey-hall", "central-canteen", "maulana-azad-library", "shamshad-market"];
