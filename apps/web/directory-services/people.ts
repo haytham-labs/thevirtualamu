@@ -47,8 +47,8 @@ const LAST_NAMES = [
 ];
 
 /**
- * The demo directory is generated, so give each person a portrait that matches
- * their first name. Curated profiles are assigned by hand.
+ * The demo directory is generated, so give each person a head style that
+ * matches their first name. Curated profiles are assigned by hand.
  */
 const FEMININE_NAMES = new Set([
   "Ayesha", "Zoya", "Sara", "Mariam", "Fatima", "Alina", "Nida", "Sana", "Rukhsar",

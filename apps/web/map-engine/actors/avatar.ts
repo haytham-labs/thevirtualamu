@@ -1,7 +1,6 @@
 import * as Phaser from "phaser";
-import { getFace } from "@amu/config";
 import type { AvatarConfig } from "@amu/config";
-import { avatarDataUri, faceDataUri } from "../../lib/avatar-art";
+import { avatarDataUri } from "../../lib/avatar-art";
 import { AVATAR } from "../theme";
 
 export interface AvatarActor {
@@ -25,59 +24,46 @@ function hash(value: string): string {
  * Rasterise the shared avatar SVG into a Phaser texture.
  *
  * The same markup backs the onboarding preview, so the sprite on the map is
- * literally the same drawing: same face, same collar, same stole. A portrait
- * is fetched once and inlined, because an SVG loaded as an image cannot fetch
- * external files. The texture is cached per resolved markup.
+ * literally the same drawing: same head, same collar, same stole. Every part
+ * is drawn from the config — there are no image assets to fetch — so the
+ * texture can be built synchronously and cached per configuration. A 1×1
+ * placeholder keeps the actor usable for the frame or two before the SVG
+ * decodes.
  */
-async function applyAvatarTexture(
+function applyAvatarTexture(
   scene: Phaser.Scene,
   image: Phaser.GameObjects.Image,
   config: AvatarConfig,
-): Promise<void> {
-  const face = getFace(config.face);
-  let faceHref: string | undefined;
-
-  if (face) {
-    try {
-      faceHref = await faceDataUri(face.src);
-    } catch {
-      // Offline or missing file: fall back to the drawn vector face.
-      config = { ...config, face: undefined };
-    }
-  }
-
-  const uri = avatarDataUri(config, { faceHref });
+): void {
+  const uri = avatarDataUri(config);
   const key = `amu-avatar-${hash(uri)}`;
 
   if (scene.textures.exists(key)) {
-    if (image.active) image.setTexture(key);
+    image.setTexture(key);
     return;
   }
 
-  await new Promise<void>((resolve) => {
-    const svg = new Image();
-    svg.onload = () => {
-      try {
-        if (!scene.textures.exists(key)) {
-          scene.textures.addImage(key, svg);
-        }
-        if (image.active) image.setTexture(key);
-      } catch {
-        // Scene shut down while the SVG was decoding.
+  const svg = new Image();
+  svg.onload = () => {
+    try {
+      if (!scene.textures.exists(key)) {
+        scene.textures.addImage(key, svg);
       }
-      resolve();
-    };
-    svg.onerror = () => resolve();
-    svg.src = uri;
-  });
+      if (image.active) {
+        image.setTexture(key);
+      }
+    } catch {
+      // Scene shut down while the SVG was decoding.
+    }
+  };
+  svg.src = uri;
 }
 
 /**
  * The player (and any visiting Alig) on the campus map.
  *
- * Geometry no longer lives here: the art is generated once in
- * `lib/avatar-art.ts` and shared with the React customiser. That removes the
- * old second implementation, which had already started to drift.
+ * Geometry lives in `lib/avatar-art.ts` and is shared with the React
+ * customiser, so there is only one drawing to maintain.
  */
 export function createAvatar(
   scene: Phaser.Scene,
@@ -98,7 +84,7 @@ export function createAvatar(
     .setOrigin(0.5, 0.95)
     .setScale(AVATAR.scale);
 
-  void applyAvatarTexture(scene, image, config);
+  applyAvatarTexture(scene, image, config);
 
   sprite.add(image);
   root.add(sprite);

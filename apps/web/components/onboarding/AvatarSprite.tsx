@@ -8,6 +8,8 @@ export interface AvatarSpriteProps {
   config: AvatarConfig;
   className?: string;
   title?: string;
+  /** Render just the head, framed for the face picker. */
+  headOnly?: boolean;
 }
 
 /**
@@ -16,10 +18,10 @@ export interface AvatarSpriteProps {
  * apart. `display: contents` keeps the wrapper from affecting layout, and the
  * className goes straight onto the `<svg>` so Tailwind sizing still works.
  */
-export function AvatarSprite({ config, className, title }: AvatarSpriteProps) {
+export function AvatarSprite({ config, className, title, headOnly }: AvatarSpriteProps) {
   const markup = useMemo(
-    () => avatarSvgMarkup(config, { title: title ?? "Alig avatar", className }),
-    [config, className, title],
+    () => avatarSvgMarkup(config, { title: title ?? "Alig avatar", className, headOnly }),
+    [config, className, title, headOnly],
   );
 
   return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: markup }} />;

@@ -1616,8 +1616,8 @@ button {
 }
 .face-chip {
   flex: none;
-  width: 68px;
-  padding: 0.35rem 0.3rem 0.4rem;
+  width: 74px;
+  padding: 0.4rem 0.3rem 0.45rem;
   border-radius: 14px;
   border: 1px solid rgba(111, 51, 41, 0.15);
   background: rgba(255, 255, 255, 0.7);
@@ -1642,17 +1642,12 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: 44px;
+  height: 48px;
   width: 100%;
-}
-.face-chip-art img {
-  display: block;
-  height: 38px;
-  width: auto;
 }
 .face-chip-art svg {
   display: block;
-  height: 44px;
+  height: 48px;
   width: auto;
 }
 .face-chip-name {
@@ -1660,7 +1655,6 @@ button {
   line-height: 1.2;
   text-align: center;
   color: var(--color-ink-600);
-  white-space: nowrap;
 }
 
 /* Customiser -------------------------------------------------- */

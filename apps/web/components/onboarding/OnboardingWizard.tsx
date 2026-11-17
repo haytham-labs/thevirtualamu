@@ -9,6 +9,7 @@ import {
   AVATAR_PRESETS,
   CAP_OPTIONS,
   DEFAULT_AVATAR,
+  DEFAULT_FACE,
   DEPARTMENTS,
   FACULTY_LABEL,
   HALL_GROUPS,
@@ -261,7 +262,8 @@ export function OnboardingWizard() {
       ...preset,
       presetId: "custom",
       face: face.id,
-      skin: face.skin,
+      hair: face.hair,
+      skin: SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)],
       sherwani: SHERWANI_COLOURS[Math.floor(Math.random() * SHERWANI_COLOURS.length)].hex,
       accent: ACCENT_COLOURS[Math.floor(Math.random() * ACCENT_COLOURS.length)].hex,
     });
@@ -563,61 +565,42 @@ export function OnboardingWizard() {
                   <div className="customiser-field">
                     <div className="colour-field-head">
                       <span className="field-label">Face</span>
-                      <span className="colour-value">
-                        {activeFace ? activeFace.label : "Drawn illustration"}
-                      </span>
+                      <span className="colour-value">{activeFace?.label ?? "Side-swept"}</span>
                     </div>
                     <div className="face-row" role="group" aria-label="Avatar face">
-                      <button
-                        type="button"
-                        className="face-chip"
-                        data-active={!avatar.face}
-                        aria-pressed={!avatar.face}
-                        onClick={() =>
-                          setAvatar((current) => ({
-                            ...withFace(current, null),
-                            presetId: "custom",
-                          }))
-                        }
-                      >
-                        <span className="face-chip-art" aria-hidden>
-                          <AvatarSprite config={{ ...avatar, face: undefined }} />
-                        </span>
-                        <span className="face-chip-name">Drawn</span>
-                      </button>
                       {AVATAR_FACES.map((option) => (
                         <button
                           key={option.id}
                           type="button"
                           className="face-chip"
-                          data-active={avatar.face === option.id}
-                          aria-pressed={avatar.face === option.id}
+                          data-active={(avatar.face ?? DEFAULT_FACE) === option.id}
+                          aria-pressed={(avatar.face ?? DEFAULT_FACE) === option.id}
                           aria-label={option.label}
                           onClick={() =>
                             setAvatar((current) => ({
                               ...withFace(current, option.id),
+                              cap: option.capAllowed ? current.cap : "none",
                               presetId: "custom",
                             }))
                           }
                         >
-                          <span className="face-chip-art">
-                            <img
-                              src={option.src}
-                              alt=""
-                              width={Math.round(38 * option.aspect)}
-                              height={38}
-                              loading="lazy"
-                              decoding="async"
+                          <span className="face-chip-art" aria-hidden>
+                            <AvatarSprite
+                              config={{
+                                ...avatar,
+                                face: option.id,
+                                cap: option.capAllowed ? avatar.cap : "none",
+                              }}
+                              headOnly
                             />
                           </span>
-                          <span className="face-chip-name">{option.label.split(" ")[0]}</span>
+                          <span className="face-chip-name">{option.label}</span>
                         </button>
                       ))}
                     </div>
                     <span className="field-hint">
-                      {activeFace
-                        ? "Neck and hands follow the portrait's tone. Sherwani, stole and pin stay yours."
-                        : "The original hand-drawn Alig, with skin, hair and headwear controls."}
+                      Drawn from your palette, not a photo. Skin tone, hair colour and
+                      spectacles still apply.
                     </span>
                   </div>
                 </div>
@@ -650,30 +633,26 @@ export function OnboardingWizard() {
                       setAvatar((current) => ({ ...current, pajama: hex, presetId: "custom" }))
                     }
                   />
-                  {!avatar.face ? (
-                    <>
-                      <ToneField
-                        label="Skin tone"
-                        tones={SKIN_TONES}
-                        value={avatar.skin}
-                        onPick={(hex) =>
-                          setAvatar((current) => ({ ...current, skin: hex, presetId: "custom" }))
-                        }
-                      />
-                      <ToneField
-                        label="Hair"
-                        tones={HAIR_TONES}
-                        value={avatar.hair}
-                        onPick={(hex) =>
-                          setAvatar((current) => ({ ...current, hair: hex, presetId: "custom" }))
-                        }
-                      />
-                    </>
-                  ) : null}
+                  <ToneField
+                    label="Skin tone"
+                    tones={SKIN_TONES}
+                    value={avatar.skin}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, skin: hex, presetId: "custom" }))
+                    }
+                  />
+                  <ToneField
+                    label="Hair"
+                    tones={HAIR_TONES}
+                    value={avatar.hair}
+                    onPick={(hex) =>
+                      setAvatar((current) => ({ ...current, hair: hex, presetId: "custom" }))
+                    }
+                  />
                 </div>
 
                 <div className="customiser-group">
-                  {!avatar.face ? (
+                  {activeFace?.capAllowed !== false ? (
                     <div className="customiser-field">
                       <span className="field-label">Headwear</span>
                       <div className="chip-row" role="group" aria-label="Headwear">
@@ -741,25 +720,23 @@ export function OnboardingWizard() {
                       <span className="toggle-thumb" />
                     </span>
                   </label>
-                  {!avatar.face ? (
-                    <label className="toggle-row">
-                      <span>
-                        <span className="toggle-title">Spectacles</span>
-                        <span className="toggle-hint">Fine frames, no glare</span>
-                      </span>
-                      <input
-                        type="checkbox"
-                        className="toggle-input"
-                        checked={avatar.spectacles}
-                        onChange={(event) =>
-                          setAvatar((current) => ({ ...current, spectacles: event.target.checked }))
-                        }
-                      />
-                      <span className="toggle-track" aria-hidden>
-                        <span className="toggle-thumb" />
-                      </span>
-                    </label>
-                  ) : null}
+                  <label className="toggle-row">
+                    <span>
+                      <span className="toggle-title">Spectacles</span>
+                      <span className="toggle-hint">Fine frames, no glare</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      className="toggle-input"
+                      checked={avatar.spectacles}
+                      onChange={(event) =>
+                        setAvatar((current) => ({ ...current, spectacles: event.target.checked }))
+                      }
+                    />
+                    <span className="toggle-track" aria-hidden>
+                      <span className="toggle-thumb" />
+                    </span>
+                  </label>
                 </div>
               </div>
             </>
