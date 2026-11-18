@@ -8,7 +8,7 @@ export interface AvatarActor {
   sprite: Phaser.GameObjects.Container;
   nameplate: Phaser.GameObjects.Text;
   hint: Phaser.GameObjects.Text;
-  dismissHint: () => void;
+  dismissHint: (immediate?: boolean) => void;
 }
 
 const PLACEHOLDER_KEY = "__amu-avatar-placeholder";
@@ -145,9 +145,13 @@ export function createAvatar(
   scene.events.on(Phaser.Scenes.Events.UPDATE, syncLabel);
 
   let hintVisible = true;
-  const dismissHint = () => {
+  const dismissHint = (immediate = false) => {
     if (!hintVisible) return;
     hintVisible = false;
+    if (immediate) {
+      hint.setVisible(false);
+      return;
+    }
     scene.tweens.add({
       targets: hint,
       alpha: 0,

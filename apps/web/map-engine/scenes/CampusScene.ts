@@ -645,7 +645,7 @@ export class CampusScene extends Phaser.Scene {
       this.avatar.root.destroy(true);
       this.avatar = createAvatar(this, avatar, this.options.displayName || "Alig");
       this.avatar.root.setPosition(x, y).setDepth(depth);
-      if (this.hintDismissed) this.avatar.dismissHint();
+      if (this.hintDismissed) this.avatar.dismissHint(true);
     });
 
     mapBridge.registerCommand("treasures", ({ found }) => {
