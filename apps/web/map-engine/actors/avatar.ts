@@ -1,12 +1,14 @@
 import * as Phaser from "phaser";
 import type { AvatarConfig } from "@amu/config";
 import { avatarDataUri } from "../../lib/avatar-art";
-import { AVATAR, COLORS } from "../theme";
+import { AVATAR } from "../theme";
 
 export interface AvatarActor {
   root: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Container;
   nameplate: Phaser.GameObjects.Text;
+  hint: Phaser.GameObjects.Text;
+  dismissHint: () => void;
 }
 
 const PLACEHOLDER_KEY = "__amu-avatar-placeholder";
@@ -77,25 +79,9 @@ export function createAvatar(
     scene.textures.createCanvas(PLACEHOLDER_KEY, 1, 1);
   }
 
-  // Your own Alig is the only actor on the map, so give it a pool of light and
-  // a slow pulse at the feet. A dark base keeps the gold readable on the pale
-  // sandstone paths, where a gold-only ring disappears.
-  const glow = scene.add.ellipse(0, -1, 62, 27, 0x120d09, 0.26);
-  const ring = scene.add
-    .ellipse(0, -1, 66, 29)
-    .setStrokeStyle(1.8, COLORS.gold, 0.95);
-  const halo = scene.add.container(0, 0, [glow, ring]);
-
-  const pulse = scene.tweens.add({
-    targets: ring,
-    scaleX: { from: 0.94, to: 1.08 },
-    scaleY: { from: 0.94, to: 1.08 },
-    alpha: { from: 0.6, to: 1 },
-    duration: 1700,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
+  // Your own Alig is the only actor on the map. There is deliberately no
+  // ground ring or halo: the pointer is the "you" nameplate and its walk
+  // hint, which read cleanly over both grass and the pale sandstone paths.
 
   // The art leaves a little breathing room below the shoes; 0.95 puts the
   // soles — not the viewbox edge — on the ground point.
@@ -107,7 +93,6 @@ export function createAvatar(
   applyAvatarTexture(scene, image, config);
 
   sprite.add(image);
-  root.add(halo);
   root.add(sprite);
 
   // Keep the plate just above the hat, whatever the sprite scale is.
@@ -116,10 +101,25 @@ export function createAvatar(
     .text(0, headTop - 7, name.split(" ")[0] ?? "Alig", {
       fontFamily:
         'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      fontSize: "11px",
+      fontSize: "16px",
       fontStyle: "700",
       color: "#2a1d12",
       backgroundColor: "#e8cf94",
+      padding: { x: 7, y: 3 },
+    })
+    .setOrigin(0.5, 1)
+    .setResolution(2);
+
+  // A first-run cue that the figure is yours to walk around, not scenery.
+  // It disappears the moment the player first touches the map.
+  const hint = scene.add
+    .text(0, 0, "Tap the ground to walk", {
+      fontFamily:
+        'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      fontSize: "11px",
+      fontStyle: "600",
+      color: "#f6e8c6",
+      backgroundColor: "rgba(24, 17, 10, 0.78)",
       padding: { x: 6, y: 2.5 },
     })
     .setOrigin(0.5, 1)
@@ -128,15 +128,42 @@ export function createAvatar(
   // Building labels sit at 90 000 + depth, so the "this is you" plate lives in
   // its own container above them and follows the avatar each step. Inside the
   // root it would be hidden behind the very label it overlaps.
-  const label = scene.add.container(0, 0, [nameplate]).setDepth(100_000);
-  const syncLabel = () => label.setPosition(root.x, root.y);
+  const label = scene.add.container(0, 0, [nameplate, hint]).setDepth(100_000);
+
+  const syncLabel = () => {
+    const zoom = scene.cameras.main.zoom || 1;
+    // Counter-scale the text so the name stays the same size on screen:
+    // at the wide overview zoom the sprite shrinks to a few dozen pixels and
+    // a world-sized plate would be unreadable.
+    const scale = 1 / zoom;
+    nameplate.setScale(scale);
+    hint.setScale(scale);
+    hint.setY(nameplate.y - nameplate.displayHeight - 3 * scale);
+    label.setPosition(root.x, root.y);
+  };
+  syncLabel();
   scene.events.on(Phaser.Scenes.Events.UPDATE, syncLabel);
+
+  let hintVisible = true;
+  const dismissHint = () => {
+    if (!hintVisible) return;
+    hintVisible = false;
+    scene.tweens.add({
+      targets: hint,
+      alpha: 0,
+      duration: 240,
+      ease: "Sine.easeOut",
+      onComplete: () => {
+        if (hint.active) hint.setVisible(false);
+      },
+    });
+  };
 
   root.once(Phaser.GameObjects.Events.DESTROY, () => {
     scene.events.off(Phaser.Scenes.Events.UPDATE, syncLabel);
+    scene.tweens.killTweensOf(hint);
     label.destroy(true);
-    pulse.remove();
   });
 
-  return { root, sprite, nameplate };
+  return { root, sprite, nameplate, hint, dismissHint };
 }

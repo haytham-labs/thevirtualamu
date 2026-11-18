@@ -10,7 +10,7 @@ import {
 import type { AvatarConfig, Landmark } from "@amu/config";
 import { CAMERA } from "../theme";
 import { mapBridge } from "../bridge";
-import { footprintExtents, isoToScreen } from "../iso";
+import { footprintExtents, isoToScreen, screenToIso } from "../iso";
 import {
   drawAllTrees,
   drawCampusBuildings,
@@ -48,6 +48,7 @@ export class CampusScene extends Phaser.Scene {
   >();
   private foundTreasures = new Set<string>();
   private nearTreasureId: string | null = null;
+  private hintDismissed = false;
 
   constructor() {
     super(SCENE_KEY);
@@ -309,8 +310,37 @@ export class CampusScene extends Phaser.Scene {
   }
 
   // ── Input ───────────────────────────────────────────────────
+  private dismissWalkHint() {
+    if (this.hintDismissed) return;
+    this.hintDismissed = true;
+    this.avatar.dismissHint();
+  }
+
+  /**
+   * A plain tap anywhere on the campus walks there. Buildings and treasure
+   * markers stop propagation first, so those clicks still open the panel or
+   * hop to the marker instead of also walking.
+   */
+  private walkToPointer(pointer: Phaser.Input.Pointer) {
+    const target = screenToIso(pointer.worldX, pointer.worldY);
+    const outside = Math.max(
+      0,
+      -target.x,
+      -target.y,
+      target.x - GRID.width,
+      target.y - GRID.height,
+    );
+    if (outside > 3) return;
+
+    this.walkTo({
+      x: Phaser.Math.Clamp(target.x, 1, GRID.width - 1),
+      y: Phaser.Math.Clamp(target.y, 1, GRID.height - 1),
+    });
+  }
+
   private setupInput() {
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      this.dismissWalkHint();
       this.drag = { active: true, moved: 0, x: pointer.x, y: pointer.y };
     });
 
@@ -331,7 +361,7 @@ export class CampusScene extends Phaser.Scene {
       this.drag.y = pointer.y;
     });
 
-    this.input.on("pointerup", () => {
+    this.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
       const wasClick = this.drag.moved < 5;
       this.drag.active = false;
       if (!wasClick) {
@@ -343,6 +373,7 @@ export class CampusScene extends Phaser.Scene {
         return;
       }
       this.clearSelection();
+      this.walkToPointer(pointer);
     });
 
     this.input.on(
@@ -558,6 +589,7 @@ export class CampusScene extends Phaser.Scene {
       duration,
       ease: "Sine.easeInOut",
       onStart: () => {
+        this.dismissWalkHint();
         this.avatar.nameplate.setAlpha(0.65);
       },
       onUpdate: () => {
@@ -613,6 +645,7 @@ export class CampusScene extends Phaser.Scene {
       this.avatar.root.destroy(true);
       this.avatar = createAvatar(this, avatar, this.options.displayName || "Alig");
       this.avatar.root.setPosition(x, y).setDepth(depth);
+      if (this.hintDismissed) this.avatar.dismissHint();
     });
 
     mapBridge.registerCommand("treasures", ({ found }) => {
