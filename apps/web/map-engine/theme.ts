@@ -1,4 +1,4 @@
-export const AVATAR = { scale: 0.58 } as const;
+export const AVATAR = { scale: 0.75 } as const;
 
 export const CAMERA = {
   minZoom: 0.18,

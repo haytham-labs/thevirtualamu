@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import type { AvatarConfig } from "@amu/config";
 import { avatarDataUri } from "../../lib/avatar-art";
-import { AVATAR } from "../theme";
+import { AVATAR, COLORS } from "../theme";
 
 export interface AvatarActor {
   root: Phaser.GameObjects.Container;
@@ -77,6 +77,26 @@ export function createAvatar(
     scene.textures.createCanvas(PLACEHOLDER_KEY, 1, 1);
   }
 
+  // Your own Alig is the only actor on the map, so give it a pool of light and
+  // a slow pulse at the feet. A dark base keeps the gold readable on the pale
+  // sandstone paths, where a gold-only ring disappears.
+  const glow = scene.add.ellipse(0, -1, 62, 27, 0x120d09, 0.26);
+  const ring = scene.add
+    .ellipse(0, -1, 66, 29)
+    .setStrokeStyle(1.8, COLORS.gold, 0.95);
+  const halo = scene.add.container(0, 0, [glow, ring]);
+
+  const pulse = scene.tweens.add({
+    targets: ring,
+    scaleX: { from: 0.94, to: 1.08 },
+    scaleY: { from: 0.94, to: 1.08 },
+    alpha: { from: 0.6, to: 1 },
+    duration: 1700,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+
   // The art leaves a little breathing room below the shoes; 0.95 puts the
   // soles — not the viewbox edge — on the ground point.
   const image = scene.add
@@ -87,21 +107,36 @@ export function createAvatar(
   applyAvatarTexture(scene, image, config);
 
   sprite.add(image);
+  root.add(halo);
   root.add(sprite);
 
+  // Keep the plate just above the hat, whatever the sprite scale is.
+  const headTop = -160 * AVATAR.scale * 0.95;
   const nameplate = scene.add
-    .text(0, -96, name.split(" ")[0] ?? "Alig", {
+    .text(0, headTop - 7, name.split(" ")[0] ?? "Alig", {
       fontFamily:
         'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      fontSize: "10px",
-      fontStyle: "600",
-      color: "#f7ecdd",
-      backgroundColor: "rgba(24,19,16,0.62)",
-      padding: { x: 5, y: 2 },
+      fontSize: "11px",
+      fontStyle: "700",
+      color: "#2a1d12",
+      backgroundColor: "#e8cf94",
+      padding: { x: 6, y: 2.5 },
     })
     .setOrigin(0.5, 1)
     .setResolution(2);
-  root.add(nameplate);
+
+  // Building labels sit at 90 000 + depth, so the "this is you" plate lives in
+  // its own container above them and follows the avatar each step. Inside the
+  // root it would be hidden behind the very label it overlaps.
+  const label = scene.add.container(0, 0, [nameplate]).setDepth(100_000);
+  const syncLabel = () => label.setPosition(root.x, root.y);
+  scene.events.on(Phaser.Scenes.Events.UPDATE, syncLabel);
+
+  root.once(Phaser.GameObjects.Events.DESTROY, () => {
+    scene.events.off(Phaser.Scenes.Events.UPDATE, syncLabel);
+    label.destroy(true);
+    pulse.remove();
+  });
 
   return { root, sprite, nameplate };
 }
