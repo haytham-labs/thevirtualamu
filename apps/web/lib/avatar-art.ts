@@ -170,11 +170,11 @@ const HIJAB = {
  */
 function hijabBack(): string {
   return `
-  <path d="M34.6 40C34.4 18.8 44.8 6.6 60 6.6C75.2 6.6 85.6 18.8 85.4 40L85.6 50C86 56 86.6 62 86.6 68C86.6 76 87.4 84.6 86.4 88.6C85.6 91.8 81.6 92.2 79 90.4L74.4 87C76.6 78 76.4 66 75.8 56L44.2 56C43.6 66 43.4 78 45.6 87L41 90.4C38.4 92.2 34.4 91.8 33.6 88.6C32.6 84.6 33.4 76 33.4 68C33.4 62 34 56 34.4 50Z" fill="${HIJAB.base}"/>
-  <path d="M36.6 60C35.8 71 36.4 81.4 38.4 88.4L44.2 86C42.4 78.6 42 69 42.6 58.6Z" fill="${HIJAB.shade}" opacity="0.8"/>
-  <path d="M83.4 60C84.2 71 83.6 81.4 81.6 88.4L75.8 86C77.6 78.6 78 69 77.4 58.6Z" fill="${HIJAB.shade}" opacity="0.62"/>
-  <path d="M38 70C37.6 77.4 38.2 84 39.8 88.6" stroke="${HIJAB.deep}" stroke-width="0.8" fill="none" opacity="0.28" stroke-linecap="round"/>
-  <path d="M82 70C82.4 77.4 81.8 84 80.2 88.6" stroke="${HIJAB.deep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M34.6 40C34.4 18.8 44.8 6.6 60 6.6C75.2 6.6 85.6 18.8 85.4 40L85.6 50C85.8 55.4 86 61 85.6 66C85.2 71.4 83.6 75.4 81.2 76.6C79 77.8 76 76.8 74.6 74.4C73 71.6 72.2 66 71.8 60L48.2 60C47.8 66 47 71.6 45.4 74.4C44 76.8 41 77.8 38.8 76.6C36.4 75.4 34.8 71.4 34.4 66C34 61 34.2 55.4 34.4 50Z" fill="${HIJAB.base}"/>
+  <path d="M36.6 58C35.8 65.6 36.2 71.6 37.8 75L42.2 74.4C40.8 70.4 40.4 64.6 40.8 58Z" fill="${HIJAB.shade}" opacity="0.7"/>
+  <path d="M83.4 58C84.2 65.6 83.8 71.6 82.2 75L77.8 74.4C79.2 70.4 79.6 64.6 79.2 58Z" fill="${HIJAB.shade}" opacity="0.55"/>
+  <path d="M38.4 64C38 69.2 38.6 73 39.6 75" stroke="${HIJAB.deep}" stroke-width="0.8" fill="none" opacity="0.28" stroke-linecap="round"/>
+  <path d="M81.6 64C82 69.2 81.4 73 80.4 75" stroke="${HIJAB.deep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
   <path d="M60 7C47.6 7 38 17.4 35.8 34.4" stroke="${HIJAB.light}" stroke-width="1.4" fill="none" opacity="0.45" stroke-linecap="round"/>`;
 }
 
@@ -186,14 +186,17 @@ function hijabFront(): string {
   const opening =
     "M60 21.5C70 21.5 79.8 24.6 81.6 33.8C83 43.6 79.8 52.4 72.9 58.4C69.3 61.6 64.7 64.8 60 64.8C55.3 64.8 50.7 61.6 47.1 58.4C40.2 52.4 37 43.6 38.4 33.8C40.2 24.6 50 21.5 60 21.5Z";
   return `
-  <path fill-rule="evenodd" d="M60 6.6C75.4 6.6 86.2 19.6 85.8 41L86 62C86.4 68.4 84.6 71.6 80.6 71.6L39.4 71.6C35.4 71.6 33.6 68.4 34 62L34.2 41C33.8 19.6 44.6 6.6 60 6.6Z${opening}" fill="${HIJAB.base}"/>
+  <path fill-rule="evenodd" d="M60 6.6C45.4 6.6 35 18.6 34.6 38C34.4 44 34 50 34.4 55.4C34.7 59.4 35.4 63.2 36.6 67.4C37.4 70.4 38.2 74 38.6 77.4C38.8 79 39.6 80 41.2 80L47.6 79.4C50 78.8 52.4 77.6 55 76.6C56.4 76 58 75.6 60 75.6C62 75.6 63.6 76 65 76.6C67.6 77.6 70 78.8 72.4 79.4L78.8 80C80.4 80 81.2 79 81.4 77.4C81.8 74 82.6 70.4 83.4 67.4C84.6 63.2 85.3 59.4 85.6 55.4C86 50 85.6 44 85.4 38C85 18.6 74.6 6.6 60 6.6Z${opening}" fill="${HIJAB.base}"/>
   <path d="${opening}" fill="none" stroke="${HIJAB.shade}" stroke-width="0.9" opacity="0.28"/>
   <path d="M60 21.5C50 21.5 40.2 24.6 38.4 33.8C40.2 24.6 50 21.5 60 21.5Z" fill="${HIJAB.deep}" opacity="0.25"/>
-  <path d="M40.6 33.8C39 24.4 46.8 14.2 60 14.2C73.2 14.2 81 24.4 79.4 33.8C77.6 26.6 71.6 22.6 64 21.8C59.8 21.4 55.4 22.2 51.4 24.2C45.6 27 41.8 30.4 40.6 33.8Z" fill="${HIJAB.light}" opacity="0.6"/>
+  <path d="M42.6 27.6C46.2 16.4 55.2 10.4 65.4 10.8" stroke="${HIJAB.light}" stroke-width="3.2" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <path d="M36.6 30.4C35.4 35.6 35.2 40.4 35.6 45.2" stroke="${HIJAB.light}" stroke-width="1.8" fill="none" opacity="0.32" stroke-linecap="round"/>
+  <path d="M77.4 30C78.4 34.4 78.6 39.2 78.4 43.8" stroke="${HIJAB.light}" stroke-width="1.4" fill="none" opacity="0.2" stroke-linecap="round"/>
   <path d="M42.4 40C41.8 48.6 43.2 55.6 46.8 60.6" stroke="${HIJAB.deep}" stroke-width="0.9" fill="none" opacity="0.16" stroke-linecap="round"/>
   <path d="M77.6 40C78.2 48.6 76.8 55.6 73.2 60.6" stroke="${HIJAB.deep}" stroke-width="0.9" fill="none" opacity="0.13" stroke-linecap="round"/>
-  <path d="M36.6 44C36 53 36.2 62 37.6 68" stroke="${HIJAB.shade}" stroke-width="1.2" fill="none" opacity="0.32" stroke-linecap="round"/>
-  <path d="M83.4 44C84 53 83.8 62 82.4 68" stroke="${HIJAB.shade}" stroke-width="1.2" fill="none" opacity="0.26" stroke-linecap="round"/>`;
+  <path d="M36.4 46C36.2 54 36.8 60.6 38.2 66" stroke="${HIJAB.shade}" stroke-width="1.2" fill="none" opacity="0.34" stroke-linecap="round"/>
+  <path d="M83.6 46C83.8 54 83.2 60.6 81.8 66" stroke="${HIJAB.shade}" stroke-width="1.2" fill="none" opacity="0.26" stroke-linecap="round"/>
+  <path d="M50.2 70.4C53 73.6 56.4 75.6 60 75.6C63.6 75.6 67 73.6 69.8 70.4" stroke="${HIJAB.deep}" stroke-width="0.9" fill="none" opacity="0.2" stroke-linecap="round"/>`;
 }
 
 function hairBack(style: FaceId, p: Palette, hairFill: string): string {
@@ -260,19 +263,19 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
   const capBase = luminance(p.suit) < 0.16 ? "#312b3d" : p.suit;
 
   if (config.cap === "amu-cap") {
-    // Sit the cap on the crown rather than pulling it down to the brows: a
-    // shallow dome plus a narrow rim leaves a forehead, which is what makes it
-    // read as a cap instead of a helmet.
+    // The AMU "Turkish cap": a short cylindrical fez with a flat-ish crown and
+    // a gold band, rather than a beanie pulled down over the forehead.
     return `
   <g>
-    <path d="M41 24.2C41 14.4 49.4 9.2 60 9.2C70.6 9.2 79 14.4 79 24.2Z" fill="${capBase}"/>
-    <path d="M41 24.2C41 14.4 49.4 9.2 60 9.2C70.6 9.2 79 14.4 79 24.2C74.8 21.4 67.8 19.8 60 19.8C52.2 19.8 45.2 21.4 41 24.2Z" fill="${shade(capBase, -0.2)}" opacity="0.55"/>
-    <path d="M60 9.6V23.2" stroke="${shade(capBase, 0.2)}" stroke-width="0.8" opacity="0.28"/>
-    <path d="M46.8 14Q52.6 10.6 59 10.4" stroke="${shade(capBase, 0.34)}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.38"/>
-    <path d="M40.8 23.4Q60 19.2 79.2 23.4L78.8 27.4Q60 23.4 41.2 27.4Z" fill="${p.accent}"/>
-    <path d="M41.2 27.4Q60 23.4 78.8 27.4L78.7 28.6Q60 24.6 41.3 28.6Z" fill="${p.accentShade}" opacity="0.5"/>
-    <circle cx="60" cy="18" r="1.9" fill="${p.accent}"/>
-    <circle cx="60" cy="18" r="0.8" fill="${p.accentShade}"/>
+    <path d="M43.8 23.6L45 12.2C45.4 8.6 51.8 6.2 60 6.2C68.2 6.2 74.6 8.6 75 12.2L76.2 23.6Z" fill="${capBase}"/>
+    <ellipse cx="60" cy="11.9" rx="15.1" ry="3.7" fill="${shade(capBase, 0.14)}"/>
+    <ellipse cx="60" cy="11.9" rx="15.1" ry="3.7" fill="none" stroke="${shade(capBase, -0.34)}" stroke-width="0.6" opacity="0.45"/>
+    <path d="M44.2 20.4Q60 24.2 75.8 20.4L76.2 24.6Q60 28.4 43.8 24.6Z" fill="${p.accent}"/>
+    <path d="M44.2 20.4Q60 24.2 75.8 20.4L75.9 21.8Q60 25.6 44.1 21.8Z" fill="${p.accentShade}" opacity="0.5"/>
+    <path d="M60 6.6V20.6" stroke="${shade(capBase, 0.24)}" stroke-width="0.7" opacity="0.22"/>
+    <path d="M47 13.4Q52.8 9.8 59 9.6" stroke="${shade(capBase, 0.34)}" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.32"/>
+    <circle cx="60" cy="22.6" r="1.7" fill="${p.accent}"/>
+    <circle cx="60" cy="22.6" r="0.72" fill="${p.accentShade}"/>
   </g>`;
   }
 
@@ -321,19 +324,51 @@ function spectaclesMarkup(face: AvatarFace, p: Palette, enabled: boolean): strin
 }
 
 /**
- * Everything that belongs behind the body — the fall of hair, the scarf's
- * tails, the neck — is rendered before the sherwani, so shoulders and stole
- * stay in front. Heads are shrunk a touch about the chin to keep the memoji
- * silhouette from swallowing the shoulders.
+ * Everything that belongs behind the body — the fall of hair and the scarf's
+ * tails — is rendered before the sherwani, so shoulders and stole stay in
+ * front. The neck is drawn in front of the coat instead, then the stand collar
+ * closes over it: that is what stops the head reading as detached.
+ * Heads are shrunk a touch about the chin to keep the memoji silhouette from
+ * swallowing the shoulders.
  */
-const HEAD_SCALE = 0.94;
+const HEAD_SCALE = 0.92;
 const HEAD_GROUP = `translate(60 64) scale(${HEAD_SCALE}) translate(-60 -64)`;
 
-function neckMarkup(p: Palette): string {
+/** The neck column, drawn after the coat and before the collar. */
+function neckMarkup(p: Palette, uid: string): string {
   return `
-  <path d="M53.2 55.6H66.8V66.2Q66.8 71 60 71Q53.2 71 53.2 66.2Z" fill="${p.skin}"/>
-  <ellipse cx="60" cy="65.2" rx="6.6" ry="3.4" fill="${p.skinDeep}" opacity="0.26"/>
-  <path d="M66.8 57.4V64.6" stroke="${p.skinShade}" stroke-width="2" fill="none" opacity="0.18"/>`;
+  <path d="M53 55.6H67V66.4Q67 71.8 60 71.8Q53 71.8 53 66.4Z" fill="url(#skin-${uid})"/>
+  <ellipse cx="60" cy="64.8" rx="7" ry="3.6" fill="${p.skinDeep}" opacity="0.3"/>
+  <path d="M66.8 57.6V65.2" stroke="${p.skinShade}" stroke-width="1.9" fill="none" opacity="0.22"/>
+  <path d="M54.4 57.8V64.4" stroke="${p.skinLight}" stroke-width="1.4" fill="none" opacity="0.2"/>`;
+}
+
+/**
+ * Stand collar and shoulder yoke, drawn over the neck (and over the hijab's
+ * hem) so the coat closes around the body instead of the head floating above
+ * a closed neckline. This is the join that makes the avatar read as one
+ * figure: jaw → neck → collar → shoulder.
+ */
+function collarMarkup(p: Palette): string {
+  return `
+  <g>
+    <!-- shoulder yoke -->
+    <path d="M50.4 71.8C45.4 72.8 40.8 75.6 38.8 79.4C38.5 80.2 39.3 80.9 40.2 80.7C46.6 79.1 53.2 78.5 60 78.5C66.8 78.5 73.4 79.1 79.8 80.7C80.7 80.9 81.5 80.2 81.2 79.4C79.2 75.6 74.6 72.8 69.6 71.8C66.4 71.2 63.2 71 60 71C56.8 71 53.6 71.2 50.4 71.8Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.8" stroke-opacity="0.42"/>
+    <path d="M51 72.6C46.2 73.9 41.8 76.4 40 79.6" stroke="${p.outline}" stroke-width="0.9" fill="none" opacity="0.26" stroke-linecap="round"/>
+    <path d="M69 72.6C73.8 73.9 78.2 76.4 80 79.6" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.34" stroke-linecap="round"/>
+    <path d="M40.4 79.9C46.8 78.6 53.2 78 60 78C66.8 78 73.2 78.6 79.6 79.9" stroke="${p.suitDeep}" stroke-width="0.9" fill="none" opacity="0.28"/>
+
+    <!-- sleeve heads, so the arms read as set in rather than a cape -->
+    <path d="M40.6 80.2C42.4 82.4 43.8 85.2 44.6 88.4" stroke="${p.outline}" stroke-width="0.9" fill="none" opacity="0.26" stroke-linecap="round"/>
+    <path d="M79.4 80.2C77.6 82.4 76.2 85.2 75.4 88.4" stroke="${p.suitDeep}" stroke-width="0.9" fill="none" opacity="0.24" stroke-linecap="round"/>
+
+    <!-- stand collar around the neck -->
+    <path d="M50.6 73C50 70.2 52 68.2 55.4 67.7C58.2 67.3 61.8 67.3 64.6 67.7C68 68.2 70 70.2 69.4 73C66.2 74 63 74.5 60 74.5C57 74.5 53.8 74 50.6 73Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.75" stroke-opacity="0.45"/>
+    <path d="M51.8 68.6C55 67.9 58 67.7 60 67.7C62 67.7 65 67.9 68.2 68.6" stroke="${p.suitLight}" stroke-width="1" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M51.2 72.5C54.4 73.4 57.2 73.8 60 73.8C62.8 73.8 65.6 73.4 68.8 72.5" stroke="${p.suitDeep}" stroke-width="1" fill="none" opacity="0.4" stroke-linecap="round"/>
+    <path d="M60 68.2V73.8" stroke="${p.suitDeep}" stroke-width="0.7" fill="none" opacity="0.3"/>
+    <circle cx="60" cy="72.8" r="0.9" fill="${p.accent}" opacity="0.9"/>
+  </g>`;
 }
 
 function headBackMarkup(p: Palette, uid: string, style: AvatarFace): string {
@@ -341,7 +376,7 @@ function headBackMarkup(p: Palette, uid: string, style: AvatarFace): string {
   if (style.id === "hijab") {
     return `<g transform="${HEAD_GROUP}">${hijabBack()}</g>`;
   }
-  return `<g transform="${HEAD_GROUP}">${hairBack(style.id, p, hairFill)}${neckMarkup(p)}</g>`;
+  return `<g transform="${HEAD_GROUP}">${hairBack(style.id, p, hairFill)}</g>`;
 }
 
 function headFrontMarkup(
@@ -365,6 +400,7 @@ function headFrontMarkup(
     : "";
 
   return `
+  ${isHijab ? "" : neckMarkup(p, uid)}
   <g transform="${HEAD_GROUP}">
   ${ears}
 
@@ -414,7 +450,8 @@ function headFrontMarkup(
   ${isHijab ? hijabFront() : ""}
   ${spectaclesMarkup(style, p, config.spectacles)}
   ${capMarkup(config, p, style.capAllowed)}
-  </g>`;
+  </g>
+  ${collarMarkup(p)}`;
 }
 
 /* ── Body ───────────────────────────────────────────────────── */
@@ -423,16 +460,16 @@ function stoleMarkup(p: Palette, enabled: boolean): string {
   if (!enabled) return "";
   return `
   <g>
-    <path d="M47.2 67.4L55 69.6L52.4 106.2L44.6 104.6Z" fill="${p.accent}"/>
-    <path d="M72.8 67.4L65 69.6L67.6 106.2L75.4 104.6Z" fill="${p.accent}"/>
-    <path d="M47.2 67.4L55 69.6L55.5 72.6L47 70.2Z" fill="${p.accentShade}" opacity="0.5"/>
-    <path d="M72.8 67.4L65 69.6L64.5 72.6L73 70.2Z" fill="${p.accentShade}" opacity="0.4"/>
-    <path d="M49.4 70L50.6 69.8L48 105.4" stroke="${p.accentLight}" stroke-width="1.3" opacity="0.65"/>
-    <path d="M70.6 70L69.4 69.8L72 105.4" stroke="${p.accentLight}" stroke-width="1.3" opacity="0.5"/>
-    <path d="M53 69.8L52 69.6L49.4 105.8" stroke="${p.accentShade}" stroke-width="1.5" opacity="0.45"/>
-    <path d="M67 69.8L68 69.6L70.6 105.8" stroke="${p.accentShade}" stroke-width="1.5" opacity="0.55"/>
-    <path d="M44.8 105L43.9 109.2M47.2 105.4L46.4 109.6M49.6 105.8L48.8 110" stroke="${p.accentShade}" stroke-width="0.9" opacity="0.6"/>
-    <path d="M75.2 105L76.1 109.2M72.8 105.4L73.6 109.6M70.4 105.8L71.2 110" stroke="${p.accentShade}" stroke-width="0.9" opacity="0.6"/>
+    <path d="M49.4 70.4L55 72.6L53.4 118.2L47.8 116.4Z" fill="${p.accent}"/>
+    <path d="M70.6 70.4L65 72.6L66.6 118.2L72.2 116.4Z" fill="${p.accent}"/>
+    <path d="M49.4 70.4L55 72.6L55.3 75.4L49.2 73Z" fill="${p.accentShade}" opacity="0.5"/>
+    <path d="M70.6 70.4L65 72.6L64.7 75.4L70.8 73Z" fill="${p.accentShade}" opacity="0.4"/>
+    <path d="M50.8 72.6L51.8 72.4L49.6 117.2" stroke="${p.accentLight}" stroke-width="1.2" opacity="0.6" stroke-linecap="round"/>
+    <path d="M69.2 72.6L68.2 72.4L70.4 117.2" stroke="${p.accentLight}" stroke-width="1.2" opacity="0.46" stroke-linecap="round"/>
+    <path d="M53.2 72.8L52.4 72.6L50.6 117.6" stroke="${p.accentShade}" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
+    <path d="M66.8 72.8L67.6 72.6L69.4 117.6" stroke="${p.accentShade}" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M48.1 116.4L47.3 120.8M49.9 116.8L49.1 121.2M51.7 117.2L50.9 121.6M53.3 117.6L52.5 122" stroke="${p.accentShade}" stroke-width="0.8" opacity="0.6"/>
+    <path d="M71.9 116.4L72.7 120.8M70.1 116.8L70.9 121.2M68.3 117.2L69.1 121.6M66.7 117.6L67.5 122" stroke="${p.accentShade}" stroke-width="0.8" opacity="0.55"/>
   </g>`;
 }
 
@@ -440,9 +477,9 @@ function pinMarkup(config: AvatarConfig, p: Palette): string {
   if (config.pin === "none") return "";
   return `
   <g>
-    <circle cx="77.4" cy="80.6" r="3.9" fill="${p.accent}"/>
-    <circle cx="77.4" cy="80.6" r="3.4" fill="none" stroke="${p.accentShade}" stroke-width="0.7" opacity="0.6"/>
-    <text x="77.4" y="82" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="3.7" font-weight="700" fill="${p.accentShade}">${PIN_LETTER[config.pin]}</text>
+    <circle cx="68.6" cy="86.6" r="3.6" fill="${p.accent}" stroke="${p.suitDeep}" stroke-width="0.6" stroke-opacity="0.45"/>
+    <circle cx="68.6" cy="86.6" r="3.1" fill="none" stroke="${p.accentShade}" stroke-width="0.7" opacity="0.6"/>
+    <text x="68.6" y="87.9" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="3.4" font-weight="700" fill="${p.suitDeep}" opacity="0.85">${PIN_LETTER[config.pin]}</text>
   </g>`;
 }
 
@@ -459,63 +496,67 @@ function bodyMarkup(config: AvatarConfig, p: Palette): string {
   <path d="M43.4 150H57.6" stroke="${shade(shoe, 0.22)}" stroke-width="0.9" stroke-linecap="round" opacity="0.35"/>
   <path d="M61.8 150H76" stroke="${shade(shoe, 0.22)}" stroke-width="0.9" stroke-linecap="round" opacity="0.25"/>
 
-  <!-- churidar: one wide silhouette, split only at the ankles -->
-  <path d="M42.6 102Q60 98.6 77.4 102L78.4 141Q78.6 146 74 146L62.2 146Q60.2 146 60.2 143.6L60 140.8L59.8 143.6Q59.8 146 57.8 146L46 146Q41.4 146 41.6 141Z" fill="${p.pajama}" stroke="${p.pajamaShade}" stroke-width="1.1" stroke-opacity="0.6"/>
-  <path d="M58.4 104Q58 122 58.4 141" stroke="${p.pajamaShade}" stroke-width="1.8" fill="none" opacity="0.42" stroke-linecap="round"/>
-  <path d="M61.6 104Q62 122 61.6 141" stroke="${p.pajamaLight}" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
-  <path d="M60 118V140.4" stroke="${p.pajamaShade}" stroke-width="0.9" fill="none" opacity="0.28"/>
-  <path d="M45 106Q43 125 45.2 143.6" stroke="${p.pajamaShade}" stroke-width="1.4" fill="none" opacity="0.45" stroke-linecap="round"/>
-  <path d="M75 106Q77 125 74.8 143.6" stroke="${p.pajamaShade}" stroke-width="1.4" fill="none" opacity="0.32" stroke-linecap="round"/>
-  <path d="M68.8 105.6Q70 125 68.2 142.8" stroke="${p.pajamaLight}" stroke-width="1.5" fill="none" opacity="0.4" stroke-linecap="round"/>
-  <path d="M51.2 105.6Q50.2 125 51.2 142.8" stroke="${p.pajamaLight}" stroke-width="1.5" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <!-- churidar: Aligarh cut, fitted at the leg and gathered at the ankle -->
+  <path d="M45.8 106Q60 102.6 74.2 106L75.4 140.8Q75.6 146 70.6 146L63.4 146Q61.6 146 61.6 143.4L60.4 135.6L59.6 143.4Q59.6 146 57.8 146L50.4 146Q45.4 146 45.6 140.8Z" fill="${p.pajama}" stroke="${p.pajamaShade}" stroke-width="1.1" stroke-opacity="0.6"/>
+  <path d="M58.8 108Q58.6 124 58.8 142" stroke="${p.pajamaShade}" stroke-width="1.6" fill="none" opacity="0.4" stroke-linecap="round"/>
+  <path d="M61.2 108Q61.4 124 61.2 142" stroke="${p.pajamaLight}" stroke-width="1.4" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M60 120V141.6" stroke="${p.pajamaShade}" stroke-width="0.8" fill="none" opacity="0.24"/>
+  <path d="M48 110Q46.6 126 48.4 142.6" stroke="${p.pajamaShade}" stroke-width="1.2" fill="none" opacity="0.42" stroke-linecap="round"/>
+  <path d="M72 110Q73.4 126 71.6 142.6" stroke="${p.pajamaShade}" stroke-width="1.2" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M49.6 134.4Q54.6 136.4 58.6 135.6" stroke="${p.pajamaShade}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
+  <path d="M61.4 135.6Q65.4 136.4 70.4 134.4" stroke="${p.pajamaShade}" stroke-width="1.1" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M49.8 139.6Q54.6 141.4 58.4 140.8" stroke="${p.pajamaShade}" stroke-width="1" fill="none" opacity="0.34" stroke-linecap="round"/>
+  <path d="M61.6 140.8Q65.4 141.4 70.2 139.6" stroke="${p.pajamaShade}" stroke-width="1" fill="none" opacity="0.26" stroke-linecap="round"/>
 
-  <!-- sleeves, outside the coat so the arms read as arms -->
-  <path d="M48.6 68.8C41.8 69.8 37.6 73.6 36.4 79.4L33.6 98.2C33 102.8 35.4 105.2 38.8 104.8C41.6 104.4 43 102.2 43.2 99L44.8 77.8Z" fill="${p.suitShade}" stroke="${p.outline}" stroke-width="0.8" stroke-opacity="0.55"/>
-  <path d="M71.4 68.8C78.2 69.8 82.4 73.6 83.6 79.4L86.4 98.2C87 102.8 84.6 105.2 81.2 104.8C78.4 104.4 77 102.2 76.8 99L75.2 77.8Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.8" stroke-opacity="0.5"/>
-  <path d="M80.8 71.6Q85 77.6 85.6 84.6L86.2 95.4Q86.6 100.6 82.6 101.4L78.4 102L79.4 95.6Z" fill="${p.suitLight}" opacity="0.26"/>
-  <path d="M45.4 70.8Q39.4 74.4 37.4 80.8" stroke="${p.suitLight}" stroke-width="1.4" fill="none" opacity="0.3" stroke-linecap="round"/>
-  <path d="M33.8 98.2Q35.8 102.2 39.8 102" stroke="${p.outline}" stroke-width="1.1" fill="none" opacity="0.45" stroke-linecap="round"/>
-  <path d="M86.2 98.2Q84.2 102.2 80.2 102" stroke="${p.outline}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
-
-  <!-- sherwani: knee-length coat -->
-  <path d="M52.2 68.4L67.8 68.4C74.2 69 79.2 72.8 81 78.8L82.6 108.2C82.9 111 80.2 112.4 77.2 112.4H42.8C39.8 112.4 37.1 111 37.4 108.2L39 78.8C40.8 72.8 45.8 69 52.2 68.4Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.9" stroke-opacity="0.55"/>
+  <!-- sherwani: broad shoulders, knee length, buttoned to the neck -->
+  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4C36.1 99.2 36.5 105.4 36.2 110.6C36 115.2 36.4 119.8 37.3 122C43.6 124.6 51.6 125.6 60 125.6C68.4 125.6 76.4 124.6 82.7 122C83.6 119.8 84 115.2 83.8 110.6C83.5 105.4 83.9 99.2 83.5 93.4C83.1 87 82 81 80.6 77.4C78.4 72.2 73.6 69.2 68.4 68.4Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.9" stroke-opacity="0.55"/>
 
   <!-- coat shading: shadowed left, lit right -->
-  <path d="M52.2 68.4C45.8 69 40.8 72.8 39 78.8L37.4 108.2C37.1 111 39.8 112.4 42.8 112.4H49.6Z" fill="${p.suitShade}" opacity="${p.lightSuit ? "0.5" : "0.36"}"/>
-  <path d="M71.2 68.8C77.2 70.2 80.8 73.6 82.2 79.4L82.6 108.2C82.9 111 80.2 112.4 77.2 112.4H73.2Z" fill="${p.suitLight}" opacity="${p.lightSuit ? "0.1" : "0.18"}"/>
+  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4L36.2 110.6C36 115.2 36.4 119.8 37.3 122C42.4 124.2 48.2 125.2 53.6 125.5L54 68.9Z" fill="${p.suitShade}" opacity="${p.lightSuit ? "0.46" : "0.34"}"/>
+  <path d="M68.4 68.6C73.2 69.6 77.6 72.4 79.8 77.4C81.3 81 82.4 87 82.8 93.4L83.4 110.6C83.6 115.2 83.2 119.8 82.3 122C77.6 124 72.2 125 66.8 125.4L66.4 68.9Z" fill="${p.suitLight}" opacity="${p.lightSuit ? "0.1" : "0.16"}"/>
 
-  <!-- stand collar, kept low so the neck still shows -->
-  <path d="M52.6 63.8Q60 61.6 67.4 63.8L67.2 67Q60 64.8 52.8 67Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.7" stroke-opacity="0.45"/>
-  <path d="M52.8 64.2Q60 62.1 67.2 64.2" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.45"/>
+  <!-- sleeves: set in at the shoulder and full to a cuff at the wrist -->
+  <path d="M50.8 70.8C45.6 71.6 40.8 74.4 38.6 79.4C36.4 84.4 35 92.4 34.2 100.4L33.6 110.6C33.3 114.8 33.6 118.6 35 120.2C36.4 121.4 40.4 121 44.4 120.6C46.4 120.4 46.8 118.4 46.6 115.6L45.4 101.4C45.4 92 46.8 82.6 48.6 77.4Z" fill="${p.suitShade}" stroke="${p.outline}" stroke-width="0.85" stroke-opacity="0.55"/>
+  <path d="M69.2 70.8C74.4 71.6 79.2 74.4 81.4 79.4C83.6 84.4 85 92.4 85.8 100.4L86.4 110.6C86.7 114.8 86.4 118.6 85 120.2C83.6 121.4 79.6 121 75.6 120.6C73.6 120.4 73.2 118.4 73.4 115.6L74.6 101.4C74.6 92 73.2 82.6 71.4 77.4Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.85" stroke-opacity="0.5"/>
+  <path d="M79.4 76.2C82.8 81.6 84.4 90.4 85 100.8L85.6 111.4C85 116 82.8 118 79.6 117.6L76.8 117.2L77 108.4Z" fill="${p.suitLight}" opacity="${p.lightSuit ? "0.08" : "0.2"}"/>
+  <path d="M47.8 74.6C45.4 80 44.8 89 45.2 99.6L45.8 112.8" stroke="${p.suitDeep}" stroke-width="1.2" fill="none" opacity="0.34" stroke-linecap="round"/>
+  <path d="M72.2 74.6C74.6 80 75.2 89 74.8 99.6L74.2 112.8" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.26" stroke-linecap="round"/>
 
-  <path d="M50.8 68.6Q45.6 70.6 43.4 75" stroke="${p.outline}" stroke-width="1" fill="none" opacity="0.3" stroke-linecap="round"/>
-  <path d="M69.2 68.6Q74.4 70.6 76.6 75" stroke="${p.outline}" stroke-width="1" fill="none" opacity="0.24" stroke-linecap="round"/>
+  <!-- cuffs, with a working button at each wrist -->
+  <path d="M34 111.4C38.4 110.2 42.6 110.6 46.2 112.2L46.6 115.6C46.8 118.4 46.4 120.4 44.4 120.6C40.4 121 36.4 121.4 35 120.2L33.6 115.8Z" fill="${p.suitShade}" stroke="${p.outline}" stroke-width="0.7" stroke-opacity="0.4"/>
+  <path d="M86 111.4C81.6 110.2 77.4 110.6 73.8 112.2L73.4 115.6C73.2 118.4 73.6 120.4 75.6 120.6C79.6 121 83.6 121.4 85 120.2L86.4 115.8Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.7" stroke-opacity="0.38"/>
+  <path d="M34.6 112.2C38.6 111.2 42.4 111.6 45.6 113" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.34" stroke-linecap="round"/>
+  <path d="M85.4 112.2C81.4 111.2 77.6 111.6 74.4 113" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <circle cx="40" cy="116.4" r="1.05" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.35"/>
+  <circle cx="80" cy="116.4" r="1.05" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.35"/>
 
-  <!-- cream inner kurta showing at the coat's opening -->
-  <path d="M52.2 66.2L67.8 66.2L60 81Z" fill="${p.inner}" stroke="${p.innerShade}" stroke-width="0.6" stroke-opacity="0.4"/>
-  <path d="M60 67.6V80" stroke="${p.innerShade}" stroke-width="0.7" opacity="0.28"/>
-  <path d="M52.2 66.2L60.2 81.4" stroke="${p.suitDeep}" stroke-width="3" opacity="0.45" stroke-linecap="round"/>
-  <path d="M67.8 66.2L59.8 81.4" stroke="${p.suitDeep}" stroke-width="3" opacity="0.38" stroke-linecap="round"/>
-  <path d="M52.4 66.4L60 81" stroke="${p.accent}" stroke-width="1.1" fill="none" opacity="0.7" stroke-linecap="round"/>
-  <path d="M67.6 66.4L60 81" stroke="${p.accent}" stroke-width="1.1" fill="none" opacity="0.52" stroke-linecap="round"/>
+  <!-- cream inner kurta at the small opening under the collar -->
+  <path d="M52.4 68.2L67.6 68.2L60 81.6Z" fill="${p.inner}" stroke="${p.innerShade}" stroke-width="0.6" stroke-opacity="0.4"/>
+  <path d="M52.6 68.4L60 81.2" stroke="${p.suitDeep}" stroke-width="2.6" opacity="0.42" stroke-linecap="round"/>
+  <path d="M67.4 68.4L60 81.2" stroke="${p.suitDeep}" stroke-width="2.6" opacity="0.36" stroke-linecap="round"/>
+  <path d="M52.8 68.6L60 80.8" stroke="${p.accent}" stroke-width="1" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M67.2 68.6L60 80.8" stroke="${p.accent}" stroke-width="1" fill="none" opacity="0.46" stroke-linecap="round"/>
 
-  <!-- placket, buttons, hem -->
-  <path d="M57.9 81H62.1V112H57.9Z" fill="${p.suitDeep}" opacity="0.45"/>
-  <path d="M57.9 81V112" stroke="${p.suitLight}" stroke-width="0.8" opacity="0.26"/>
-  <circle cx="60" cy="89" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
-  <circle cx="60" cy="95.5" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
-  <circle cx="60" cy="103" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
-  <circle cx="60" cy="110.5" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
-  <path d="M39.2 108.8Q60 113 80.8 108.8" stroke="${p.suitDeep}" stroke-width="1.5" fill="none" opacity="0.32"/>
-  <path d="M38.6 111Q60 115.2 81.4 111" stroke="${p.suitLight}" stroke-width="1" fill="none" opacity="0.14"/>
+  <!-- placket buttoned to the neck, then the hem and side vents -->
+  <path d="M58 80.4H62V122.4H58Z" fill="${p.suitDeep}" opacity="0.4"/>
+  <path d="M58 80.4V122.4" stroke="${p.suitLight}" stroke-width="0.8" opacity="0.24"/>
+  <circle cx="60" cy="84.4" r="1.25" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="92.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="100.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="108.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <circle cx="60" cy="116.4" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <path d="M43.2 108.6L42.4 124.4" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.46" stroke-linecap="round"/>
+  <path d="M76.8 108.6L77.6 124.4" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
+  <path d="M37.8 120.4C45 124 52 125.2 60 125.2C68 125.2 75 124 82.2 120.4L82.4 122C75 125.6 68 126.6 60 126.6C52 126.6 45 125.6 37.6 122Z" fill="${p.suitDeep}" opacity="0.32"/>
+  <path d="M38.4 121.8C45.4 125 52.2 126 60 126C67.8 126 74.6 125 81.6 121.8" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.14"/>
 
-  <!-- hands: a soft mitten with a thumb crease -->
-  <path d="M34.2 101.6C33 105.4 33 110.6 34.8 113.2C37 116.2 40.8 115.6 41.8 111.8C42.4 109 42 105 41.2 102Z" fill="${p.skin}" stroke="${p.skinDeep}" stroke-width="0.7" stroke-opacity="0.4"/>
-  <path d="M85.8 101.6C87 105.4 87 110.6 85.2 113.2C83 116.2 79.2 115.6 78.2 111.8C77.6 109 78 105 78.8 102Z" fill="${p.skin}" stroke="${p.skinDeep}" stroke-width="0.7" stroke-opacity="0.3"/>
-  <path d="M34.6 104.8Q37.4 106 39.4 104.4" stroke="${p.skinDeep}" stroke-width="0.85" fill="none" opacity="0.32" stroke-linecap="round"/>
-  <path d="M85.4 104.8Q82.6 106 80.6 104.4" stroke="${p.skinDeep}" stroke-width="0.85" fill="none" opacity="0.24" stroke-linecap="round"/>
-  <path d="M36 111.6Q38.6 112.4 40.6 111" stroke="${p.skinDeep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
-  <path d="M84 111.6Q81.4 112.4 79.4 111" stroke="${p.skinDeep}" stroke-width="0.8" fill="none" opacity="0.16" stroke-linecap="round"/>
+  <!-- hands: a soft mitten with a thumb crease, below the cuff -->
+  <path d="M34.6 118.8C33.2 122.6 33 127.8 34.8 130.8C37 134 40.8 133.4 41.8 129.4C42.4 126.4 42 121.6 41.2 119.2Z" fill="${p.skin}" stroke="${p.skinDeep}" stroke-width="0.7" stroke-opacity="0.4"/>
+  <path d="M85.4 118.8C86.8 122.6 87 127.8 85.2 130.8C83 134 79.2 133.4 78.2 129.4C77.6 126.4 78 121.6 78.8 119.2Z" fill="${p.skin}" stroke="${p.skinDeep}" stroke-width="0.7" stroke-opacity="0.3"/>
+  <path d="M35 122.2Q37.8 123.4 39.8 121.6" stroke="${p.skinDeep}" stroke-width="0.85" fill="none" opacity="0.32" stroke-linecap="round"/>
+  <path d="M85 122.2Q82.2 123.4 80.2 121.6" stroke="${p.skinDeep}" stroke-width="0.85" fill="none" opacity="0.24" stroke-linecap="round"/>
+  <path d="M36.2 129.2Q38.8 130 40.8 128.6" stroke="${p.skinDeep}" stroke-width="0.8" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M83.8 129.2Q81.2 130 79.2 128.6" stroke="${p.skinDeep}" stroke-width="0.8" fill="none" opacity="0.16" stroke-linecap="round"/>
 
   ${stoleMarkup(p, config.stole)}
   ${pinMarkup(config, p)}`;
