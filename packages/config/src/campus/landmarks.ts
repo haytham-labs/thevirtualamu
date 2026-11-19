@@ -969,8 +969,9 @@ export const LANDMARKS: Landmark[] = [
     shortLabel: "Admin Block",
     kind: "academic",
     blurb:
-      "Admissions, examinations and the verification desk, right beside Bab-e-Syed — the first building you meet on the way in. The building where a virtual Alig becomes a verified Alig.",
-    position: at(27.90765, 78.07635),
+      "Admissions, examinations and the verification desk, midway along the walk from Bab-e-Syed to the NRSC — the first stop after the gate. The building where a virtual Alig becomes a verified Alig.",
+    // Centred on the Bab-e-Syed ↔ NRSC line, not tucked beside the gate.
+    position: at(27.905375, 78.076515),
     footprint: { w: 2.4, h: 1.6 },
     style: {
       wall: 0x8f4e3c,
