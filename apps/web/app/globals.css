@@ -69,28 +69,32 @@ body {
   min-height: 100dvh;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  color: var(--color-ink-900);
-  margin: 0;
-}
+/* Base element styles live in the base layer so Tailwind colour utilities
+   (e.g. `text-sand-50` on a heading inside a dark panel) still win. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    color: var(--color-ink-900);
+    margin: 0;
+  }
 
-p {
-  margin: 0;
-}
+  p {
+    margin: 0;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button {
-  font-family: inherit;
+  button {
+    font-family: inherit;
+  }
 }
 
 ::selection {
