@@ -508,12 +508,12 @@ function bodyMarkup(config: AvatarConfig, p: Palette): string {
   <path d="M49.8 139.6Q54.6 141.4 58.4 140.8" stroke="${p.pajamaShade}" stroke-width="1" fill="none" opacity="0.34" stroke-linecap="round"/>
   <path d="M61.6 140.8Q65.4 141.4 70.2 139.6" stroke="${p.pajamaShade}" stroke-width="1" fill="none" opacity="0.26" stroke-linecap="round"/>
 
-  <!-- sherwani: broad shoulders, knee length, buttoned to the neck -->
-  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4C36.1 99.2 36.5 105.4 36.2 110.6C36 115.2 36.4 119.8 37.3 122C43.6 124.6 51.6 125.6 60 125.6C68.4 125.6 76.4 124.6 82.7 122C83.6 119.8 84 115.2 83.8 110.6C83.5 105.4 83.9 99.2 83.5 93.4C83.1 87 82 81 80.6 77.4C78.4 72.2 73.6 69.2 68.4 68.4Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.9" stroke-opacity="0.55"/>
+  <!-- sherwani: broad shoulders, hem just below the knee, buttoned to the neck -->
+  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4C36.1 99.2 36.3 106.8 36.1 112.8C35.9 118.2 36 124 36.4 128.8C43 131.8 51.6 132.8 60 132.8C68.4 132.8 77 131.8 83.6 128.8C84 124 84.1 118.2 83.9 112.8C83.7 106.8 83.9 99.2 83.5 93.4C83.1 87 82 81 80.6 77.4C78.4 72.2 73.6 69.2 68.4 68.4Z" fill="${p.suit}" stroke="${p.outline}" stroke-width="0.9" stroke-opacity="0.55"/>
 
   <!-- coat shading: shadowed left, lit right -->
-  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4L36.2 110.6C36 115.2 36.4 119.8 37.3 122C42.4 124.2 48.2 125.2 53.6 125.5L54 68.9Z" fill="${p.suitShade}" opacity="${p.lightSuit ? "0.46" : "0.34"}"/>
-  <path d="M68.4 68.6C73.2 69.6 77.6 72.4 79.8 77.4C81.3 81 82.4 87 82.8 93.4L83.4 110.6C83.6 115.2 83.2 119.8 82.3 122C77.6 124 72.2 125 66.8 125.4L66.4 68.9Z" fill="${p.suitLight}" opacity="${p.lightSuit ? "0.1" : "0.16"}"/>
+  <path d="M51.6 68.4C46.4 69.2 41.6 72.2 39.4 77.4C38 81 36.9 87 36.5 93.4L36.1 112.8C35.9 118.2 36 124 36.4 128.8C41.6 131.2 47.6 132.2 53.4 132.6L54 68.9Z" fill="${p.suitShade}" opacity="${p.lightSuit ? "0.46" : "0.34"}"/>
+  <path d="M68.4 68.6C73.2 69.6 77.6 72.4 79.8 77.4C81.3 81 82.4 87 82.8 93.4L83.9 112.8C84.1 118.2 84 124 83.6 128.8C78.4 131.1 72.6 132.1 66.8 132.6L66.4 68.9Z" fill="${p.suitLight}" opacity="${p.lightSuit ? "0.1" : "0.16"}"/>
 
   <!-- sleeves: set in at the shoulder and full to a cuff at the wrist -->
   <path d="M50.8 70.8C45.6 71.6 40.8 74.4 38.6 79.4C36.4 84.4 35 92.4 34.2 100.4L33.6 110.6C33.3 114.8 33.6 118.6 35 120.2C36.4 121.4 40.4 121 44.4 120.6C46.4 120.4 46.8 118.4 46.6 115.6L45.4 101.4C45.4 92 46.8 82.6 48.6 77.4Z" fill="${p.suitShade}" stroke="${p.outline}" stroke-width="0.85" stroke-opacity="0.55"/>
@@ -538,17 +538,18 @@ function bodyMarkup(config: AvatarConfig, p: Palette): string {
   <path d="M67.2 68.6L60 80.8" stroke="${p.accent}" stroke-width="1" fill="none" opacity="0.46" stroke-linecap="round"/>
 
   <!-- placket buttoned to the neck, then the hem and side vents -->
-  <path d="M58 80.4H62V122.4H58Z" fill="${p.suitDeep}" opacity="0.4"/>
-  <path d="M58 80.4V122.4" stroke="${p.suitLight}" stroke-width="0.8" opacity="0.24"/>
+  <path d="M58 80.4H62V129.6H58Z" fill="${p.suitDeep}" opacity="0.4"/>
+  <path d="M58 80.4V129.6" stroke="${p.suitLight}" stroke-width="0.8" opacity="0.24"/>
   <circle cx="60" cy="84.4" r="1.25" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
   <circle cx="60" cy="92.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
   <circle cx="60" cy="100.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
   <circle cx="60" cy="108.6" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
   <circle cx="60" cy="116.4" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
-  <path d="M43.2 108.6L42.4 124.4" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.46" stroke-linecap="round"/>
-  <path d="M76.8 108.6L77.6 124.4" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
-  <path d="M37.8 120.4C45 124 52 125.2 60 125.2C68 125.2 75 124 82.2 120.4L82.4 122C75 125.6 68 126.6 60 126.6C52 126.6 45 125.6 37.6 122Z" fill="${p.suitDeep}" opacity="0.32"/>
-  <path d="M38.4 121.8C45.4 125 52.2 126 60 126C67.8 126 74.6 125 81.6 121.8" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.14"/>
+  <circle cx="60" cy="124.4" r="1.3" fill="${p.accent}" stroke="${p.accentShade}" stroke-width="0.4"/>
+  <path d="M43.2 108.6L42.4 127.8" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.46" stroke-linecap="round"/>
+  <path d="M76.8 108.6L77.6 127.8" stroke="${p.suitDeep}" stroke-width="1.1" fill="none" opacity="0.4" stroke-linecap="round"/>
+  <path d="M37.8 126.4C45 130.2 52 131.4 60 131.4C68 131.4 75 130.2 82.2 126.4L82.4 128.2C75 131.8 68 132.8 60 132.8C52 132.8 45 131.8 37.6 128.2Z" fill="${p.suitDeep}" opacity="0.32"/>
+  <path d="M38.4 127.8C45.4 131 52.2 132.1 60 132.1C67.8 132.1 74.6 131 81.6 127.8" stroke="${p.suitLight}" stroke-width="0.9" fill="none" opacity="0.14"/>
 
   <!-- hands: a soft mitten with a thumb crease, below the cuff -->
   <path d="M34.6 118.8C33.2 122.6 33 127.8 34.8 130.8C37 134 40.8 133.4 41.8 129.4C42.4 126.4 42 121.6 41.2 119.2Z" fill="${p.skin}" stroke="${p.skinDeep}" stroke-width="0.7" stroke-opacity="0.4"/>
