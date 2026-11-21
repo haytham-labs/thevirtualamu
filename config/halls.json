@@ -8,6 +8,7 @@
     { "id": "sulaiman-hall", "name": "Sulaiman Hall", "type": "boys-hall", "x": 680, "y": 540 },
     { "id": "ross-masood-hall", "name": "Ross Masood Hall", "type": "boys-hall", "x": 310, "y": 560 },
     { "id": "hadi-hasan-hall", "name": "Hadi Hasan Hall", "type": "boys-hall", "x": 280, "y": 630 },
+    { "id": "sir-ziauddin-hall", "name": "Sir Ziauddin Hall", "type": "boys-hall", "x": 610, "y": 300 },
     { "id": "nadeem-tarin-hall", "name": "Nadeem Tarin Hall", "type": "boys-hall", "x": 720, "y": 340 },
     { "id": "mohammad-habib-hall", "name": "Mohammad Habib Hall", "type": "boys-hall", "x": 340, "y": 360 },
     { "id": "allama-iqbal-hall", "name": "Allama Iqbal Hall", "type": "boys-hall", "x": 660, "y": 280 },

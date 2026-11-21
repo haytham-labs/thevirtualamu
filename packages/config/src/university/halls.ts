@@ -195,6 +195,16 @@ export const HALLS: Hall[] = [
       "A north-east women's hall with a strong link to teacher education and community outreach, a short walk from the medical quarter.",
   },
   {
+    id: "sir-ziauddin-hall",
+    name: "Sir Ziauddin Hall",
+    shortName: "Sir Ziauddin",
+    kind: "men",
+    color: "#94513d",
+    vibe: "Four hostels, one gate, an endless supply of hall pride.",
+    blurb:
+      "A north-campus hall named after Sir Ziauddin Ahmad, the mathematician and vice-chancellor who shaped modern AMU. Its hostels sit just inside Centenary Gate, within walking distance of the science faculty.",
+  },
+  {
     id: "nrsc",
     name: "Non-Resident Students' Centre (NRSC)",
     shortName: "NRSC",

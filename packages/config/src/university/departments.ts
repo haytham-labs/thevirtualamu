@@ -147,8 +147,16 @@ export const DEPARTMENTS: Department[] = [
     name: "Department of Chemistry",
     shortName: "Chemistry",
     facultyKind: "science",
-    landmarkId: "faculty-science",
+    landmarkId: "department-chemistry",
     blurb: "Labs, seminars and a steady stream of research publications.",
+  },
+  {
+    id: "computer-science",
+    name: "Department of Computer Science",
+    shortName: "Computer Science",
+    facultyKind: "science",
+    landmarkId: "department-computer-science",
+    blurb: "Algorithms, research labs and one of India's oldest CS departments.",
   },
   {
     id: "mathematics",

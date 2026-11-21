@@ -380,11 +380,66 @@ export const LANDMARKS: Landmark[] = [
     },
     phase: 1,
     room: { type: "directory", capacity: 120 },
-    departmentIds: ["physics", "chemistry", "mathematics", "statistics"],
+    departmentIds: ["physics", "mathematics", "statistics"],
     amenities: ["Research seminars", "Lab collaborations", "Publication board"],
     actions: [
       action("Science directory", "/directory?landmark=faculty-science", "☰"),
       action("Share a paper", "/events?tag=research", "▤"),
+    ],
+  },
+  {
+    id: "department-chemistry",
+    name: "Department of Chemistry",
+    shortLabel: "Chemistry",
+    kind: "academic",
+    blurb:
+      "Founded in 1911 and housed in its present building since 1926. Four research wings — analytical, inorganic, organic and physical chemistry — plus the industrial chemistry programme.",
+    position: at(27.91531, 78.07284),
+    footprint: { w: 1.9, h: 1.3 },
+    style: {
+      wall: 0x8c4d3d,
+      wallDark: 0x613025,
+      roof: CREAM,
+      accent: 0xd9b96b,
+      height: 104,
+      arches: true,
+      lawn: true,
+    },
+    phase: 1,
+    room: { type: "directory", capacity: 100 },
+    departmentIds: ["chemistry"],
+    focusDepartmentId: "chemistry",
+    amenities: ["Teaching labs", "Research scholars", "Seminar hall", "Chemical Research Unit"],
+    actions: [
+      action("Chemistry directory", "/directory?department=chemistry", "☰"),
+      action("Research seminars", "/events?tag=research", "▤"),
+    ],
+  },
+  {
+    id: "department-computer-science",
+    name: "Department of Computer Science",
+    shortLabel: "Computer Science",
+    kind: "academic",
+    blurb:
+      "One of India's oldest computer science departments, which grew out of the Computer Centre and became independent in 1988. PG and UG labs, research labs and a strong placement record.",
+    position: at(27.91655, 78.07358),
+    footprint: { w: 1.6, h: 1.2 },
+    style: {
+      wall: 0xd3cabb,
+      wallDark: 0xa99e8d,
+      roof: 0xe6dfd2,
+      accent: 0x466b55,
+      height: 92,
+    },
+    phase: 1,
+    room: { type: "directory", capacity: 120 },
+    departmentIds: ["computer-science"],
+    focusDepartmentId: "computer-science",
+    amenities: ["PG & UG labs", "Research labs", "Conference hall", "Placement cell"],
+    actions: [
+      action("Computer Science directory", "/directory?department=computer-science", "☰"),
+      action("Tech talks", "/events?tag=technology", "▤"),
+      action("Placement board", "/jobs?q=software", "▣"),
     ],
   },
   {
@@ -517,6 +572,33 @@ export const LANDMARKS: Landmark[] = [
     amenities: ["Hall common room", "Debating society"],
     actions: [
       action("Sir Syed Hall members", "/directory?hall=sir-syed-hall", "☰"),
+      action("Hall stories", "/events?tag=hall-stories", "✦"),
+    ],
+  },
+  {
+    id: "sir-ziauddin-hall",
+    name: "Sir Ziauddin Hall",
+    shortLabel: "Sir Ziauddin",
+    kind: "halls",
+    blurb:
+      "A north-campus hall just inside Centenary Gate, named for Sir Ziauddin Ahmad — teacher, principal, vice-chancellor and rector. Home to four hostels and a long list of hall traditions.",
+    position: at(27.91738, 78.07400),
+    footprint: { w: 2.3, h: 1.6 },
+    style: {
+      wall: 0x94513d,
+      wallDark: 0x6b372a,
+      roof: CREAM,
+      accent: 0xc39b45,
+      height: 92,
+      arches: true,
+      lawn: true,
+    },
+    phase: 1,
+    room: { type: "directory", capacity: 80 },
+    focusHallId: "sir-ziauddin-hall",
+    amenities: ["Hall library", "Common room", "Dining hall", "Centenary Gate walk"],
+    actions: [
+      action("Sir Ziauddin members", "/directory?hall=sir-ziauddin-hall", "☰"),
       action("Hall stories", "/events?tag=hall-stories", "✦"),
     ],
   },
@@ -988,6 +1070,110 @@ export const LANDMARKS: Landmark[] = [
       action("Verify your Alig ID", "/onboarding?verify=1", "◎"),
       action("Contact the university", "/directory?role=faculty", "▤"),
       action("Rishta Board", "/matrimonials", "♡"),
+    ],
+  },
+  {
+    id: "vc-lodge",
+    name: "Vice Chancellor's Lodge (VC Lounge)",
+    shortLabel: "VC Lounge",
+    kind: "social",
+    blurb:
+      "The Vice Chancellor's official residence and reception lounge, set among the lawns between the Maulana Azad Library and Bab-e-Syed. University delegations, faculty receptions and formal dinners are hosted here.",
+    position: at(27.91068, 78.07572),
+    footprint: { w: 1.6, h: 1.15 },
+    style: {
+      wall: 0xe0d3bf,
+      wallDark: 0xb5a28a,
+      roof: 0xcdbb9f,
+      accent: 0x9c4a33,
+      height: 88,
+      arches: true,
+      lawn: true,
+    },
+    phase: 1,
+    room: { type: "directory", capacity: 40 },
+    amenities: ["Reception lounge", "Formal lawn", "Delegation visits"],
+    actions: [
+      action("University receptions", "/events?tag=reception", "◉"),
+      action("Contact the VC office", "/directory?role=faculty", "▤"),
+    ],
+  },
+  {
+    id: "dsw-office",
+    name: "Dean Students' Welfare (DSW)",
+    shortLabel: "DSW",
+    kind: "social",
+    blurb:
+      "The students' welfare office in the Kennedy House complex. Scholarships, hostel coordination, health services, grievance redress and the committees that keep campus life running.",
+    position: at(27.90934, 78.07505),
+    footprint: { w: 1.45, h: 1.05 },
+    style: {
+      wall: 0xd9cbb6,
+      wallDark: 0xac9a80,
+      roof: 0xc9b79b,
+      accent: 0x8c4a36,
+      height: 82,
+      arches: true,
+    },
+    phase: 1,
+    room: { type: "directory", capacity: 60 },
+    amenities: ["Scholarship desk", "Hostel coordination", "Grievance redress", "Student health"],
+    actions: [
+      action("Student welfare", "/directory?landmark=dsw-office", "☰"),
+      action("Scholarships", "/jobs?category=scholarship", "▤"),
+      action("Grievance desk", "/thoughts?place=dsw-office", "✎"),
+    ],
+  },
+  {
+    id: "students-union-hall",
+    name: "Students' Union Hall (Siddons Union)",
+    shortLabel: "Union Hall",
+    kind: "event",
+    blurb:
+      "Built in 1884 as the Siddons Club, this is one of India's oldest students' unions. Its stage has hosted generations of debates, elections, poets and freedom-movement speakers — the room where Aligs learned to argue in public.",
+    position: at(27.90722, 78.07493),
+    footprint: { w: 1.7, h: 1.2 },
+    style: {
+      wall: 0x9a5541,
+      wallDark: 0x6d382b,
+      roof: CREAM,
+      accent: 0xc39b45,
+      height: 98,
+      arches: true,
+    },
+    phase: 1,
+    room: { type: "stage", capacity: 300 },
+    amenities: ["Union stage", "Debating society", "Portrait gallery", "Election history"],
+    actions: [
+      action("Union debates", "/events?tag=debate", "◎"),
+      action("Heritage walk", "/events?tag=heritage", "✦"),
+      action("Add a memory", "/thoughts?place=students-union-hall", "✎"),
+    ],
+  },
+  {
+    id: "teaching-staff-club",
+    name: "Teaching Staff Club",
+    shortLabel: "Staff Club",
+    kind: "social",
+    blurb:
+      "The faculty clubhouse on University Road, on the walk between the Maulana Azad Library and Bab-e-Syed. Lunch tables, retirement send-offs and the quieter side of campus conversation.",
+    position: at(27.90900, 78.07620),
+    footprint: { w: 1.8, h: 1.2 },
+    style: {
+      wall: 0xcdbfa8,
+      wallDark: 0xa39075,
+      roof: 0xbfae91,
+      accent: 0x7d4a35,
+      height: 84,
+      arches: true,
+      lawn: true,
+    },
+    phase: 1,
+    room: { type: "chat", capacity: 80 },
+    amenities: ["Faculty dining", "Lawn", "Guest rooms", "Retirement gatherings"],
+    actions: [
+      action("Faculty gatherings", "/events?tag=faculty", "◉"),
+      action("Meet colleagues", "/directory?role=faculty", "◎"),
     ],
   },
   {
@@ -1553,6 +1739,12 @@ export function landmarksForDepartment(departmentId: string): Landmark[] {
  * Footprints are padded slightly so walking "up to the door" counts.
  */
 export function zoneAt(point: GridPoint, radius = 1.4): Landmark | null {
+  // Footprints can overlap on the compressed grid (e.g. Sir Ziauddin Hall's
+  // door sits inside the padded edge of Computer Science). When more than one
+  // contains the point, the nearest centre wins so the HUD names the building
+  // actually being entered rather than whichever was declared first.
+  let containing: Landmark | null = null;
+  let containingDistance = Infinity;
   for (const landmark of LANDMARKS) {
     const { x, y } = landmark.position;
     const halfW = landmark.footprint.w / 2;
@@ -1563,9 +1755,14 @@ export function zoneAt(point: GridPoint, radius = 1.4): Landmark | null {
       point.y >= y - halfH - 0.6 &&
       point.y <= y + halfH + 0.6
     ) {
-      return landmark;
+      const distance = Math.hypot(point.x - x, point.y - y);
+      if (distance < containingDistance) {
+        containing = landmark;
+        containingDistance = distance;
+      }
     }
   }
+  if (containing) return containing;
 
   let nearest: Landmark | null = null;
   let best = radius;
