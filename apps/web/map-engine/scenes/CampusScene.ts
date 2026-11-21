@@ -27,7 +27,13 @@ const SCENE_KEY = "CampusScene";
 function doorPoint(landmark: Landmark): { x: number; y: number } {
   return {
     x: Phaser.Math.Clamp(landmark.position.x, 1, GRID.width - 1),
-    y: Phaser.Math.Clamp(landmark.position.y + landmark.footprint.h / 2 + 1, 1, GRID.height - 1),
+    // Stop just inside the zone padding (0.6 tiles), not a full tile past the
+    // wall — otherwise a nearby building's footprint can capture the HUD zone.
+    y: Phaser.Math.Clamp(
+      landmark.position.y + landmark.footprint.h / 2 + 0.4,
+      1,
+      GRID.height - 1,
+    ),
   };
 }
 

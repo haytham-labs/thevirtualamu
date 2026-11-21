@@ -36,7 +36,9 @@ function spawnFor(zoneId: string): { x: number; y: number } {
   if (!landmark) return { x: GRID.width / 2, y: GRID.height / 2 };
   return {
     x: landmark.position.x,
-    y: Math.min(GRID.height - 0.5, landmark.position.y + landmark.footprint.h / 2 + 0.8),
+    // Stay inside the 0.6-tile zone padding so the player's own zone wins on
+    // the compressed grid, where neighbouring footprints can overlap.
+    y: Math.min(GRID.height - 0.5, landmark.position.y + landmark.footprint.h / 2 + 0.4),
   };
 }
 
