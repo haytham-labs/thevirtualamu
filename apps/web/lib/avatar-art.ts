@@ -272,15 +272,15 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const capEdge = shade(capBase, -0.34);
     return `
   <g>
-    <path d="M43.6 23.2L44.9 13.4C45.2 11.6 47.6 10.2 51 9.6C56.8 8.6 63.2 8.6 69 9.6C72.4 10.2 74.8 11.6 75.1 13.4L76.4 23.2Z" fill="${capBase}"/>
-    <path d="M46.4 12C52.4 10.1 67.6 10.1 73.6 12C67.6 14 52.4 14 46.4 12Z" fill="${capTop}"/>
-    <path d="M43.8 22.4C43.4 24.3 50.5 25.7 60 25.7C69.5 25.7 76.6 24.3 76.2 22.4C75.8 20.9 69.2 20.1 60 20.1C50.8 20.1 44.2 20.9 43.8 22.4Z" fill="${capBase}"/>
-    <path d="M44.4 22.3C45.8 20.9 52.1 20.2 60 20.2C67.9 20.2 74.2 20.9 75.6 22.3" stroke="${capTop}" stroke-width="0.7" fill="none" opacity="0.5"/>
-    <path d="M44.2 24.1C46.8 25.3 52.5 26.1 60 26.1C67.5 26.1 73.2 25.3 75.8 24.1" stroke="${capEdge}" stroke-width="0.7" fill="none" opacity="0.45"/>
-    <path d="M60 10.4V20.2" stroke="${capEdge}" stroke-width="0.6" opacity="0.3"/>
-    <path d="M47.6 12.8C47 15.9 46.8 19 47 21.8" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
-    <path d="M72.8 13.4C73.2 16.2 73.4 19 73.2 21.7" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
-    <path d="M58.6 9.7Q60 10.9 61.4 9.7" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
+    <path d="M40.4 25.8L42 15.2C42.3 12.4 45.4 11 49.4 10.2C56.2 9 63.8 9 70.6 10.2C74.6 11 77.7 12.4 78 15.2L79.6 25.8Z" fill="${capBase}"/>
+    <path d="M45.4 13.9C52.3 12.1 67.7 12.1 74.6 13.9C67.7 15.9 52.3 15.9 45.4 13.9Z" fill="${capTop}"/>
+    <path d="M39.8 24.4C39.4 26.8 49 28.6 60 28.6C71 28.6 80.6 26.8 80.2 24.4C79.5 22.5 70.7 21.5 60 21.5C49.3 21.5 40.5 22.5 39.8 24.4Z" fill="${capBase}"/>
+    <path d="M40.9 24.2C42.7 22.5 50.1 21.7 60 21.7C69.9 21.7 77.3 22.5 79.1 24.2" stroke="${capTop}" stroke-width="0.7" fill="none" opacity="0.5"/>
+    <path d="M40.6 26.5C43.3 28 51.1 28.8 60 28.8C68.9 28.8 76.7 28 79.4 26.5" stroke="${capEdge}" stroke-width="0.7" fill="none" opacity="0.45"/>
+    <path d="M60 10.3V21.8" stroke="${capEdge}" stroke-width="0.6" opacity="0.3"/>
+    <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
+    <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
+    <path d="M58.4 10.1Q60 11.5 61.6 10.1" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
   </g>`;
   }
 
