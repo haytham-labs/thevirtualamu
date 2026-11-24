@@ -263,19 +263,24 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
   const capBase = luminance(p.suit) < 0.16 ? "#312b3d" : p.suit;
 
   if (config.cap === "amu-cap") {
-    // The AMU "Turkish cap": a short cylindrical fez with a flat-ish crown and
-    // a gold band, rather than a beanie pulled down over the forehead.
+    // The real AMU headwear is a plain cloth topi, not a fez: a flat-crowned,
+    // straight-sided cap cut from the same black cloth as the sherwani and worn
+    // at convocations, Sir Syed Day, Hall functions and union events. Event
+    // photographs show a folded brow band and a centre seam, with no tassel,
+    // button or gold trim — the sober shape is what makes it read as AMU.
+    const capTop = shade(capBase, 0.1);
+    const capEdge = shade(capBase, -0.34);
     return `
   <g>
-    <path d="M43.8 23.6L45 12.2C45.4 8.6 51.8 6.2 60 6.2C68.2 6.2 74.6 8.6 75 12.2L76.2 23.6Z" fill="${capBase}"/>
-    <ellipse cx="60" cy="11.9" rx="15.1" ry="3.7" fill="${shade(capBase, 0.14)}"/>
-    <ellipse cx="60" cy="11.9" rx="15.1" ry="3.7" fill="none" stroke="${shade(capBase, -0.34)}" stroke-width="0.6" opacity="0.45"/>
-    <path d="M44.2 20.4Q60 24.2 75.8 20.4L76.2 24.6Q60 28.4 43.8 24.6Z" fill="${p.accent}"/>
-    <path d="M44.2 20.4Q60 24.2 75.8 20.4L75.9 21.8Q60 25.6 44.1 21.8Z" fill="${p.accentShade}" opacity="0.5"/>
-    <path d="M60 6.6V20.6" stroke="${shade(capBase, 0.24)}" stroke-width="0.7" opacity="0.22"/>
-    <path d="M47 13.4Q52.8 9.8 59 9.6" stroke="${shade(capBase, 0.34)}" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.32"/>
-    <circle cx="60" cy="22.6" r="1.7" fill="${p.accent}"/>
-    <circle cx="60" cy="22.6" r="0.72" fill="${p.accentShade}"/>
+    <path d="M43.6 23.2L44.9 13.4C45.2 11.6 47.6 10.2 51 9.6C56.8 8.6 63.2 8.6 69 9.6C72.4 10.2 74.8 11.6 75.1 13.4L76.4 23.2Z" fill="${capBase}"/>
+    <path d="M46.4 12C52.4 10.1 67.6 10.1 73.6 12C67.6 14 52.4 14 46.4 12Z" fill="${capTop}"/>
+    <path d="M43.8 22.4C43.4 24.3 50.5 25.7 60 25.7C69.5 25.7 76.6 24.3 76.2 22.4C75.8 20.9 69.2 20.1 60 20.1C50.8 20.1 44.2 20.9 43.8 22.4Z" fill="${capBase}"/>
+    <path d="M44.4 22.3C45.8 20.9 52.1 20.2 60 20.2C67.9 20.2 74.2 20.9 75.6 22.3" stroke="${capTop}" stroke-width="0.7" fill="none" opacity="0.5"/>
+    <path d="M44.2 24.1C46.8 25.3 52.5 26.1 60 26.1C67.5 26.1 73.2 25.3 75.8 24.1" stroke="${capEdge}" stroke-width="0.7" fill="none" opacity="0.45"/>
+    <path d="M60 10.4V20.2" stroke="${capEdge}" stroke-width="0.6" opacity="0.3"/>
+    <path d="M47.6 12.8C47 15.9 46.8 19 47 21.8" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
+    <path d="M72.8 13.4C73.2 16.2 73.4 19 73.2 21.7" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
+    <path d="M58.6 9.7Q60 10.9 61.4 9.7" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
   </g>`;
   }
 

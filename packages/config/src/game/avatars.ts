@@ -186,8 +186,13 @@ export const ACCENT_COLOURS = [
   { id: "cream", label: "Cream", hex: "#e8cf94" },
 ];
 
+/**
+ * Headwear choices. `amu-cap` is the plain cloth topi worn with the sherwani
+ * at AMU convocations, Sir Syed Day and Hall functions — flat-crowned and
+ * cut from the same cloth as the coat, not a fez or a graduation cap.
+ */
 export const CAP_OPTIONS: { id: CapStyle; label: string }[] = [
-  { id: "amu-cap", label: "AMU Cap" },
+  { id: "amu-cap", label: "AMU Topi" },
   { id: "grad-cap", label: "Graduation Cap" },
   { id: "turban", label: "Turban" },
   { id: "none", label: "No Cap" },
