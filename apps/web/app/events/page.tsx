@@ -4,8 +4,8 @@ import {
   EVENT_KIND_LABEL,
   EVENTS,
   LANDMARKS_BY_ID,
-  LIVE_NOW,
   MEMORIES,
+  nextLiveEvents,
   type CampusEvent,
   type EventKind,
 } from "@amu/config";
@@ -122,7 +122,9 @@ export default async function EventsPage({
 
   const streaming = EVENTS.filter((event) => event.streaming).length;
   const venues = new Set(EVENTS.map((event) => event.landmarkId)).size;
-  const featured = LIVE_NOW.filter((event) => kind === "all" || event.kind === kind);
+  const featured = nextLiveEvents(2).filter(
+    (event) => kind === "all" || event.kind === kind,
+  );
 
   return (
     <main className="container-page py-8">

@@ -34,7 +34,11 @@ export function useRealtime(
   const url = realtimeUrl();
   const [status, setStatus] = useState<RealtimeStatus>(url ? "connecting" : "demo");
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [messages, setMessages] = useState<ChatMessage[]>(() => seedMessages(zoneId));
+  // Seeded transcripts are a demo crutch. With a live socket, an empty room is
+  // an empty room — the server owns the conversation.
+  const [messages, setMessages] = useState<ChatMessage[]>(() =>
+    url ? [] : seedMessages(zoneId),
+  );
   const [nearby, setNearby] = useState<PresenceUser[]>([]);
   const [note, setNote] = useState<string | null>(null);
 
@@ -68,14 +72,14 @@ export function useRealtime(
 
   useEffect(() => {
     zoneRef.current = zoneId;
-    setMessages(seedMessages(zoneId));
+    setMessages(url ? [] : seedMessages(zoneId));
     setNearby([]);
 
     const socket = socketRef.current;
     if (socket?.connected) {
       socket.emit("zone:join", { zoneId, profile: effectiveProfile() });
     }
-  }, [zoneId, effectiveProfile]);
+  }, [zoneId, effectiveProfile, url]);
 
   useEffect(() => {
     if (!url) {

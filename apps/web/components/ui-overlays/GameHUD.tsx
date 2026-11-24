@@ -159,11 +159,13 @@ export function CampusIndex({
   onClose,
   onSelect,
   counts,
+  demoPresence,
 }: {
   open: boolean;
   onClose: () => void;
   onSelect: (landmarkId: string) => void;
   counts: Record<string, number>;
+  demoPresence: boolean;
 }) {
   if (!open) return null;
 
@@ -204,7 +206,10 @@ export function CampusIndex({
                   {landmark.shortLabel}
                 </span>
                 <span className="block text-[10px] uppercase tracking-[0.06em] text-sand-400">
-                  {landmark.kind} · {counts[landmark.id] ?? mockPresence(landmark.id)} online
+                  {landmark.kind} ·{" "}
+                  {counts[landmark.id] ??
+                    (demoPresence ? mockPresence(landmark.id) : 0)}{" "}
+                  online
                 </span>
               </span>
               <span className="text-xs text-sand-400" aria-hidden>
@@ -215,9 +220,9 @@ export function CampusIndex({
         </div>
         <div className="border-t border-gold-300/15 p-3">
           <p className="text-[11px] text-sand-400">
-            {Object.keys(counts).length > 0
-              ? "Live presence from the realtime service."
-              : "Demo presence — connect the realtime service for live counts."}
+            {demoPresence
+              ? "Demo presence — connect the realtime service for live counts."
+              : "Live presence from the realtime service."}
           </p>
         </div>
       </div>

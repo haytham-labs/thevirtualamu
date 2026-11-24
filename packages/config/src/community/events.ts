@@ -138,7 +138,27 @@ export const EVENTS: CampusEvent[] = [
   },
 ];
 
-export const LIVE_NOW = EVENTS.filter((event) => event.streaming).slice(0, 2);
+/**
+ * The next live streams, judged against the viewer's clock.
+ *
+ * The old `LIVE_NOW` was the first two streaming events in file order, which
+ * meant the homepage kept advertising a broadcast from four days ago. Events
+ * are content, so "next" has to be computed, not assumed.
+ */
+export function nextLiveEvents(limit = 2, now = Date.now()): CampusEvent[] {
+  return EVENTS.filter(
+    (event) => event.streaming && Date.parse(event.endsAt) >= now,
+  )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+    .slice(0, limit);
+}
+
+/** The next thing happening on campus, streamed or in person. */
+export function nextCampusEvent(now = Date.now()): CampusEvent | undefined {
+  return EVENTS.filter((event) => Date.parse(event.endsAt) >= now).sort(
+    (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
+  )[0];
+}
 
 export function getEvent(id?: string | null): CampusEvent | undefined {
   return id ? EVENTS.find((event) => event.id === id) : undefined;

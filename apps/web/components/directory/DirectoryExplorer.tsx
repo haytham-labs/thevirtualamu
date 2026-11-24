@@ -199,10 +199,15 @@ export function DirectoryExplorer({ initial }: { initial: DirectoryInitialFilter
                       <AvatarSprite config={person.avatar} className="h-16 w-16" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="font-display text-lg leading-tight">{person.name}</h3>
+                      <div>
+                        <h3 className="inline font-display text-lg leading-tight">
+                          {person.name}
+                        </h3>
                         {person.verified ? (
-                          <span className="text-xs text-lawn-600" title="Verified via AMU ID">
+                          <span
+                            className="ml-1 align-middle text-xs text-lawn-600"
+                            title="Verified via AMU ID"
+                          >
                             ✓
                           </span>
                         ) : null}

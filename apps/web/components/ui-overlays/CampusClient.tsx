@@ -48,6 +48,15 @@ export function CampusClient({ initialZone }: { initialZone?: string }) {
   const realtime = useRealtime(activeZone, publicProfile);
   const { sendPosition } = realtime;
 
+  // Demo presence is a fixture, not a fact. Once the socket is live, an empty
+  // room must read as empty — otherwise the HUD invents neighbours.
+  const demoPresence = realtime.status === "demo";
+  const presenceFor = useCallback(
+    (landmarkId: string) =>
+      demoPresence ? mockPresence(landmarkId) : realtime.counts[landmarkId] ?? 0,
+    [demoPresence, realtime.counts],
+  );
+
   useEffect(() => {
     const offSelect = mapBridge.on("select", ({ landmarkId }) => {
       setSelectedId(landmarkId);
@@ -102,11 +111,7 @@ export function CampusClient({ initialZone }: { initialZone?: string }) {
   }, [initialZone]);
 
   const selected = selectedId ? getLandmark(selectedId) : undefined;
-  const onlineHere = selectedId
-    ? realtime.counts[selectedId] ?? mockPresence(selectedId)
-    : zoneId
-      ? realtime.counts[zoneId] ?? mockPresence(zoneId)
-      : mockPresence("bab-e-syed");
+  const onlineHere = presenceFor(selectedId ?? zoneId ?? "bab-e-syed");
 
   const chatLabel = getLandmark(activeZone)?.shortLabel ?? "Campus";
 
@@ -133,6 +138,7 @@ export function CampusClient({ initialZone }: { initialZone?: string }) {
         open={indexOpen}
         onClose={() => setIndexOpen(false)}
         counts={realtime.counts}
+        demoPresence={demoPresence}
         onSelect={(landmarkId) => {
           setSelectedId(landmarkId);
           mapBridge.runCommand("travel", { landmarkId });
@@ -142,7 +148,7 @@ export function CampusClient({ initialZone }: { initialZone?: string }) {
       {selected ? (
         <ZonePanel
           landmark={selected}
-          online={realtime.counts[selected.id] ?? mockPresence(selected.id)}
+          online={presenceFor(selected.id)}
           onClose={() => {
             setSelectedId(null);
             mapBridge.runCommand("reset");
@@ -159,7 +165,7 @@ export function CampusClient({ initialZone }: { initialZone?: string }) {
         messages={realtime.messages}
         note={realtime.note}
         nearby={realtime.nearby}
-        onlineHere={realtime.onlineHere || mockPresence(activeZone)}
+        onlineHere={presenceFor(activeZone)}
         onClose={() => setChatOpen(false)}
         onSend={realtime.sendMessage}
       />

@@ -2,15 +2,24 @@ import Link from "next/link";
 import {
   ALUMNI_CITIES,
   DEPARTMENTS,
+  EVENT_KIND_LABEL,
   HALLS,
   LANDMARKS_BY_ID,
   MATRIMONIALS,
+  nextCampusEvent,
   QUESTS,
   ROLES,
   THOUGHTS,
   TOTAL_ALIGS,
 } from "@amu/config";
 import { Badge, Card, SectionHeading, Stat } from "@amu/ui";
+import { formatEventWhen } from "@/lib/format";
+
+/**
+ * The hero's "next on campus" card is time-relative, so refresh the static
+ * page periodically rather than freezing a date at build time.
+ */
+export const revalidate = 300;
 
 const FEATURED_IDS = [
   "bab-e-syed",
@@ -28,6 +37,11 @@ const FEATURED = FEATURED_IDS.map((id) => LANDMARKS_BY_ID[id]).filter(Boolean);
 const aligTotal = Math.round(TOTAL_ALIGS / 1000);
 
 export default function HomePage() {
+  const nextEvent = nextCampusEvent();
+  const nextVenue = nextEvent
+    ? LANDMARKS_BY_ID[nextEvent.landmarkId]
+    : undefined;
+
   return (
     <main>
       {/* ── Hero ───────────────────────────────────────────── */}
@@ -95,12 +109,30 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <div className="absolute -bottom-4 -right-2 hidden rounded-2xl border border-sand-700/15 bg-sand-50 px-4 py-3 shadow-xl sm:block">
+            <div className="absolute -bottom-4 -right-2 hidden max-w-[19rem] rounded-2xl border border-sand-700/15 bg-sand-50 px-4 py-3 shadow-xl sm:block">
               <p className="text-[10px] uppercase tracking-[0.14em] text-sand-600">
-                Tonight on campus
+                {nextEvent ? `Next on campus · ${EVENT_KIND_LABEL[nextEvent.kind]}` : "On campus"}
               </p>
-              <p className="font-display text-base text-ink-900">Winter Mushaira</p>
-              <p className="text-xs text-ink-500">Strachey Hall · 7:30 PM IST</p>
+              {nextEvent ? (
+                <>
+                  <p className="font-display text-base leading-snug text-ink-900">
+                    {nextEvent.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-500">
+                    {formatEventWhen(nextEvent.startsAt)}
+                    {nextVenue ? ` · ${nextVenue.shortLabel}` : ""}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-display text-base text-ink-900">
+                    A quiet week on campus
+                  </p>
+                  <Link href="/events" className="text-xs text-sand-700 underline">
+                    See what&apos;s coming up →
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

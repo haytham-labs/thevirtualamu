@@ -79,6 +79,11 @@ export function ChatDock({
       </div>
 
       <div className="chat-log px-3 py-2" ref={logRef}>
+        {messages.length === 0 ? (
+          <p className="py-4 text-center text-[11px] text-sand-400">
+            No messages in this room yet — say salaam to start it.
+          </p>
+        ) : null}
         {messages.map((message) => {
           const self = message.authorId === "you" || message.authorId.startsWith("guest-");
           return (
