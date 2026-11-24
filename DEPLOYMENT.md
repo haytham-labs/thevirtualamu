@@ -6,7 +6,7 @@ Target: **500–2,000 monthly users**, roughly 20–60 concurrent on a good even
 | --- | --- | --- |
 | Web | Cloudflare Workers (OpenNext) | Yes — 100k requests/day, 3 MiB bundle |
 | Database | Neon Postgres | Yes — 0.5 GB |
-| Identity | Clerk | Yes — 10,000 monthly active users |
+| Identity | Clerk | Yes — 50,000 monthly retained users (MRU) |
 | Email | Resend | Yes — 3,000/month, 100/day |
 | Storage | Cloudflare R2 | Yes — 10 GB, zero egress |
 | Realtime | Fly.io | No — ~$3–5/month for one warm machine |

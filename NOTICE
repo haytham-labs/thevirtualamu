@@ -1,0 +1,34 @@
+The Virtual AMU
+===============
+
+Campus map data
+---------------
+
+Campus building footprints, roads, footpaths and greens in
+`packages/config/src/campus/osm.ts` are derived from OpenStreetMap data,
+© OpenStreetMap contributors.
+
+That data is made available under the Open Database License (ODbL) 1.0:
+  https://www.openstreetmap.org/copyright
+  https://opendatacommons.org/licenses/odbl/1-0/
+
+The rendered campus, the hero image and the in-map credit display
+"Map data © OpenStreetMap contributors" as required.
+
+Globe coastlines
+----------------
+
+Coastline data in `packages/config/src/world/geo.ts` is derived from Natural
+Earth 110m, which is in the public domain:
+  https://www.naturalearthdata.com/about/terms-of-use/
+
+All other source code and artwork
+---------------------------------
+
+All rights reserved. No licence is granted for the application code, avatar
+art, building art, name or branding except where a separate written licence
+says otherwise.
+
+"The Virtual AMU" is an independent community project. It is not an official
+product of Aligarh Muslim University. The university name, crest and campus
+imagery are not licensed by this project.

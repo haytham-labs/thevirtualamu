@@ -260,7 +260,7 @@ order, verification checks, and a single-VPS fallback.
 | Web | **Cloudflare Workers** (`apps/web/wrangler.jsonc`, OpenNext) | not Pages: `next-on-pages` is maintenance and forces the edge runtime |
 | Realtime | Fly.io (`fly.toml`, `apps/realtime/Dockerfile`) | health check at `/health`, one machine kept warm |
 | Postgres | Neon (Mumbai for AMU) | `prisma migrate deploy`; pooled URL for the app, direct for migrations |
-| Identity | Clerk | 10k MAU free; social connections configured in their dashboard |
+| Identity | Clerk | 50k MRU free; social connections configured in their dashboard |
 | Email | Resend | best-effort; a failed send never blocks a request |
 | Storage | Cloudflare R2 | browser → R2 presigned `PUT`, zero egress |
 | Redis (optional) | Upstash | enables the Socket.io adapter above one machine |
@@ -307,7 +307,7 @@ project of this size.
 | Web (`apps/web`) | Cloudflare Workers — 100k req/day, 3 MiB bundle | $5/mo | Measured bundle: 2.08 MiB gzipped |
 | Realtime (`apps/realtime`) | none that fits | ~$3–5/mo | Socket.io needs a long-lived process; Workers cannot host it |
 | Postgres | Neon Free (0.5 GB) | $19/mo Launch | Only `/api/verify` and `/api/health` use it |
-| Identity | Clerk Free (10k MAU) | $25/mo | Social connections included |
+| Identity | Clerk Free (50k MRU) | $25/mo | Social connections included |
 | Email | Resend Free (3k/mo, 100/day) | $20/mo | Acknowledgements only |
 | Storage | Cloudflare R2 (10 GB, zero egress) | $0.015/GB | Presigned browser uploads |
 | Redis | Upstash Free (10k cmd/day) | $0.20/100k | Optional — only for >1 realtime instance |
