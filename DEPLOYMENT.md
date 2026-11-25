@@ -5,7 +5,7 @@ Target: **500–2,000 monthly users**, roughly 20–60 concurrent on a good even
 | Piece | Service | Free tier covers it? |
 | --- | --- | --- |
 | Web | Cloudflare Workers (OpenNext) | Yes — 100k requests/day, 3 MiB bundle |
-| Database | Neon Postgres | Yes — 0.5 GB |
+| Database | Neon Postgres | Yes — 1 GB, 100 CU-hours |
 | Identity | Clerk | Yes — 50,000 monthly retained users (MRU) |
 | Email | Resend | Yes — 3,000/month, 100/day |
 | Storage | Cloudflare R2 | Yes — 10 GB, zero egress |
@@ -18,6 +18,12 @@ Workers cannot host one.
 
 Two hosting shapes are covered: the managed stack above, and a single VPS
 running everything in Docker. Both run the same code.
+
+> **Deploying for the first time?** Follow the ordered procedure in
+> [`docs/DEPLOY-LIVE.md`](docs/DEPLOY-LIVE.md) — preflight, accounts, secrets,
+> migrations, the Worker, Fly, smoke tests, launch day and rollback. This file
+> is the runbook; that file is the sequence. Note that `docs/` is currently
+> gitignored, so that link only resolves in a local checkout.
 
 ---
 

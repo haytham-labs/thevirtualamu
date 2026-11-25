@@ -306,7 +306,7 @@ project of this size.
 | --- | --- | --- | --- |
 | Web (`apps/web`) | Cloudflare Workers — 100k req/day, 3 MiB bundle | $5/mo | Measured bundle: 2.08 MiB gzipped |
 | Realtime (`apps/realtime`) | none that fits | ~$3–5/mo | Socket.io needs a long-lived process; Workers cannot host it |
-| Postgres | Neon Free (0.5 GB) | $19/mo Launch | Only `/api/verify` and `/api/health` use it |
+| Postgres | Neon Free (1 GB, 100 CU-hours) | ~$22/mo Launch | Only `/api/verify` and `/api/health` use it |
 | Identity | Clerk Free (50k MRU) | $25/mo | Social connections included |
 | Email | Resend Free (3k/mo, 100/day) | $20/mo | Acknowledgements only |
 | Storage | Cloudflare R2 (10 GB, zero egress) | $0.015/GB | Presigned browser uploads |
