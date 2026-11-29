@@ -191,8 +191,8 @@ export const ACCENT_COLOURS = [
  * - `amu-cap` is the plain cloth topi worn with the sherwani at convocations,
  *   Sir Syed Day and Hall functions — flat-crowned and cut from the same cloth
  *   as the coat, now carrying the University's crescent-and-star mark.
- * - `amusu` is the Students' Union cap: the same topi silhouette in AMUSU
- *   green with the union's name across the band.
+ * - `amusu` is the Students' Union cap: the same topi silhouette in the navy
+ *   the union wears, with the union's name across an ivory band.
  * - `amu-baseball` is the everyday AMU cap: a general curved-brim cap with
  *   AMU across the front.
  */

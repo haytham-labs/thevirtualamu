@@ -289,23 +289,24 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
   }
 
   if (cap === "amusu") {
-    // The Students' Union cap: the same sober topi silhouette, in AMUSU green
-    // with an ivory band and the union's name across the front.
-    const green = "#1f5c3a";
-    const greenDark = "#123924";
-    const greenLight = "#2f7a4f";
+    // The Students' Union cap: the same sober topi silhouette, in the navy the
+    // union office-bearers wear with their sherwani, an ivory band and the
+    // union's name across the front.
+    const navy = "#243454";
+    const navyDark = "#16203a";
+    const navyLight = "#354a75";
     const band = "#f4edda";
     return `
   <g>
-    <path d="M40.4 25.8L42 15.2C42.3 12.4 45.4 11 49.4 10.2C56.2 9 63.8 9 70.6 10.2C74.6 11 77.7 12.4 78 15.2L79.6 25.8Z" fill="${green}"/>
-    <path d="M45.4 13.9C52.3 12.1 67.7 12.1 74.6 13.9C67.7 15.9 52.3 15.9 45.4 13.9Z" fill="${greenLight}"/>
+    <path d="M40.4 25.8L42 15.2C42.3 12.4 45.4 11 49.4 10.2C56.2 9 63.8 9 70.6 10.2C74.6 11 77.7 12.4 78 15.2L79.6 25.8Z" fill="${navy}"/>
+    <path d="M45.4 13.9C52.3 12.1 67.7 12.1 74.6 13.9C67.7 15.9 52.3 15.9 45.4 13.9Z" fill="${navyLight}"/>
     <path d="M40.2 24.3C39.9 26.6 49.2 28.4 60 28.4C70.8 28.4 80.1 26.6 79.8 24.3C79.1 22.4 70.6 21.6 60 21.6C49.4 21.6 40.9 22.4 40.2 24.3Z" fill="${band}"/>
-    <path d="M41.4 24.1C43.2 22.5 50.4 21.8 60 21.8C69.6 21.8 76.8 22.5 78.6 24.1" stroke="${greenLight}" stroke-width="0.6" fill="none" opacity="0.45"/>
-    <path d="M41.2 26.3C43.8 27.8 51.3 28.6 60 28.6C68.7 28.6 76.2 27.8 78.8 26.3" stroke="${greenDark}" stroke-width="0.6" fill="none" opacity="0.32"/>
-    <path d="M60 10.3V21.9" stroke="${greenDark}" stroke-width="0.6" opacity="0.3"/>
-    <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${greenLight}" stroke-width="1.1" opacity="0.24" stroke-linecap="round"/>
-    <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${greenDark}" stroke-width="1.4" opacity="0.2" stroke-linecap="round"/>
-    <text x="60" y="26.95" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="4.35" font-weight="800" letter-spacing="0.22" fill="${green}">AMUSU</text>
+    <path d="M41.4 24.1C43.2 22.5 50.4 21.8 60 21.8C69.6 21.8 76.8 22.5 78.6 24.1" stroke="${navyLight}" stroke-width="0.6" fill="none" opacity="0.45"/>
+    <path d="M41.2 26.3C43.8 27.8 51.3 28.6 60 28.6C68.7 28.6 76.2 27.8 78.8 26.3" stroke="${navyDark}" stroke-width="0.6" fill="none" opacity="0.32"/>
+    <path d="M60 10.3V21.9" stroke="${navyDark}" stroke-width="0.6" opacity="0.3"/>
+    <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${navyLight}" stroke-width="1.1" opacity="0.24" stroke-linecap="round"/>
+    <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${navyDark}" stroke-width="1.4" opacity="0.2" stroke-linecap="round"/>
+    <text x="60" y="26.95" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="4.35" font-weight="800" letter-spacing="0.22" fill="${navy}">AMUSU</text>
   </g>`;
   }
 
