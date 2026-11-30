@@ -372,15 +372,15 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const gold = "#f0d9a4";
     return `
   <g>
-    <!-- crown: the sides drop over the temples and the front edge tucks under the bill -->
-    <path d="M38 30C36.8 17.8 46.4 9.8 60 9.8C73.6 9.8 83.2 17.8 82 30C78.8 27 74.2 25.2 69.4 24.4C66.2 23.9 63 23.7 60 23.7C57 23.7 53.8 23.9 50.6 24.4C45.8 25.2 41.2 27 38 30Z" fill="${crown}"/>
+    <!-- crown: follows the skull at the temples, front edge tucked under the bill -->
+    <path d="M38.5 30.4C37.6 18.4 47 10 60 10C73 10 82.4 18.4 81.5 30.4C78.4 27.6 73.8 25.8 69.2 24.8C66 24.2 63 24 60 24C57 24 54 24.2 50.8 24.8C46.2 25.8 41.6 27.6 38.5 30.4Z" fill="${crown}"/>
     <!-- left panel catches the light, right panel falls away -->
-    <path d="M60 10C49.2 10 41.2 16.2 39.4 25.6C44.8 22.4 52 20.4 60 20.4Z" fill="${crownLight}" opacity="0.34"/>
-    <path d="M60 10C70.8 10 78.8 16.2 80.6 25.6C75.2 22.4 68 20.4 60 20.4Z" fill="${crownDark}" opacity="0.24"/>
+    <path d="M60 10.2C49.4 10.2 41.4 16.6 39.8 26.2C45 22.8 52 20.8 60 20.8Z" fill="${crownLight}" opacity="0.34"/>
+    <path d="M60 10.2C70.6 10.2 78.6 16.6 80.2 26.2C75 22.8 68 20.8 60 20.8Z" fill="${crownDark}" opacity="0.24"/>
     <!-- panel seams -->
-    <path d="M60 10.2V24.2" stroke="${crownDark}" stroke-width="0.5" opacity="0.3"/>
-    <path d="M48.6 12Q42.4 18.4 41.8 26.4" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
-    <path d="M71.4 12Q77.6 18.4 78.2 26.4" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
+    <path d="M60 10.4V24.2" stroke="${crownDark}" stroke-width="0.5" opacity="0.3"/>
+    <path d="M48.8 12.6Q42.6 19 42 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
+    <path d="M71.2 12.6Q77.4 19 78 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
     <!-- button -->
     <circle cx="60" cy="10" r="1.2" fill="${crownDark}"/>
     <circle cx="60" cy="10" r="0.55" fill="${crownLight}" opacity="0.55"/>
@@ -388,12 +388,12 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     <text x="60" y="21.6" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
     <path d="M53.4 22.8C55.8 23.3 64.2 23.3 66.6 22.8" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
     <!-- bill: a darker top surface with a lit leading edge, then the underside -->
-    <path d="M35.4 23.4C40.8 26.4 49.8 27.6 60 27.6C70.2 27.6 79.2 26.4 84.6 23.4L84.2 26.8C78.8 30.4 70 31.8 60 31.8C50 31.8 41.2 30.4 35.8 26.8Z" fill="${crownDark}"/>
-    <path d="M35.8 26.8C41.2 30.4 50 31.8 60 31.8C70 31.8 78.8 30.4 84.2 26.8L84 27.6C78.8 31.2 70 32.6 60 32.6C50 32.6 41.2 31.2 36 27.6Z" fill="${crownDeep}" stroke="${crownDeep}" stroke-width="0.4" stroke-linejoin="round"/>
-    <path d="M36.2 24.4C41.6 27.2 50.4 28.4 60 28.4C69.6 28.4 78.4 27.2 83.8 24.4" stroke="${crown}" stroke-width="0.6" fill="none" opacity="0.55"/>
-    <path d="M38.6 28.4C43.8 30.2 51 31 60 31C69 31 76.2 30.2 81.4 28.4" stroke="${crownLight}" stroke-width="0.5" fill="none" opacity="0.3"/>
+    <path d="M41 23.8C46.2 26.4 52.8 27.4 60 27.4C67.2 27.4 73.8 26.4 79 23.8L78.6 26.8C73.6 30.2 67.2 31.6 60 31.6C52.8 31.6 46.4 30.2 41.4 26.8Z" fill="${crownDark}"/>
+    <path d="M41.4 26.8C46.4 30.2 52.8 31.6 60 31.6C67.2 31.6 73.6 30.2 78.6 26.8L78.4 27.6C73.6 31 67.2 32.4 60 32.4C52.8 32.4 46.4 31 41.6 27.6Z" fill="${crownDeep}" stroke="${crownDeep}" stroke-width="0.4" stroke-linejoin="round"/>
+    <path d="M41.8 24.8C46.8 27.2 53.2 28.2 60 28.2C66.8 28.2 73.2 27.2 78.2 24.8" stroke="${crown}" stroke-width="0.6" fill="none" opacity="0.55"/>
+    <path d="M43.4 28.2C47.4 29.8 53.4 30.6 60 30.6C66.6 30.6 72.6 29.8 76.6 28.2" stroke="${crownLight}" stroke-width="0.5" fill="none" opacity="0.3"/>
     <!-- soft shadow cast on the brow -->
-    <path d="M39.4 31.4C45.4 33.2 52.6 34 60 34C67.4 34 74.6 33.2 80.6 31.4" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
+    <path d="M42.4 31.4C47.4 32.8 53.6 33.6 60 33.6C66.4 33.6 72.6 32.8 77.6 31.4" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
   </g>`;
   }
 
