@@ -220,10 +220,27 @@ function hairBack(style: FaceId, p: Palette, hairFill: string): string {
       // Short at the sides, volume swept back from the brow.
       return `
   <path d="M60 10.2C74.4 10.2 84.6 20.8 84.2 41C83.8 33.4 80.4 27 74.4 24.2C69.2 21.8 63.2 21.8 57.6 23.6C50.8 25.8 45 30.8 41.8 37.6C40.4 40.8 39.6 44 39.4 47C38.8 42 38.8 35.6 39.6 30.4C41.2 18.2 49.4 10.2 60 10.2Z" fill="${hairFill}"/>`;
+    case "sidepart":
+      // Short and combed: a little weight at the temples, nothing past the nape.
+      return `
+  <path d="M39.6 38.6C38.8 30.6 42 23.4 48.6 19.8C43.8 24.4 41.6 31 41.8 38.2Z" fill="${hairFill}"/>
+  <path d="M80.4 38.6C81.2 30.6 78 23.4 71.4 19.8C76.2 24.4 78.4 31 78.2 38.2Z" fill="${hairFill}"/>`;
     case "crop":
       // Close crop: a clean skull outline, no side masses.
       return `
   <path d="M60 12.8C74 12.8 83.4 23 82.8 41.4C82.2 33.2 78.6 27.2 72.6 24.8C68.4 23.2 64.2 22.8 60 22.8C55.8 22.8 51.6 23.2 47.4 24.8C41.4 27.2 37.8 33.2 37.2 41.4C36.6 23 46 12.8 60 12.8Z" fill="${hairFill}"/>`;
+    case "curly":
+      // A rounded cloud of short curls that peeks out at the temples.
+      return `
+  <circle cx="39.6" cy="33.4" r="5.2" fill="${hairFill}"/>
+  <circle cx="42.8" cy="26.6" r="5.6" fill="${hairFill}"/>
+  <circle cx="80.4" cy="33.4" r="5.2" fill="${hairFill}"/>
+  <circle cx="77.2" cy="26.6" r="5.6" fill="${hairFill}"/>
+  <path d="M40.4 33.2C40.8 35.6 42 37.4 43.8 38.4" stroke="${p.hairShade}" stroke-width="1.2" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M79.6 33.2C79.2 35.6 78 37.4 76.2 38.4" stroke="${p.hairShade}" stroke-width="1.2" fill="none" opacity="0.22" stroke-linecap="round"/>`;
+    case "buzz":
+      // A fade close to the scalp, so there is no back mass at all.
+      return "";
   }
 }
 
@@ -248,12 +265,47 @@ function hairFront(style: FaceId, p: Palette, hairFill: string): string {
   <path d="M40.4 32.4C39.8 35.6 39.8 38.4 40.4 40.8L43.8 40C43.2 37.4 43.2 34.8 43.8 32.6Z" fill="${hairFill}"/>
   <path d="M45.6 25.8Q53 20.6 61.6 21.4" stroke="${p.hairLight}" stroke-width="1.8" fill="none" opacity="0.26" stroke-linecap="round"/>
   <path d="M43.4 34.4Q48.4 30 54.2 28.2" stroke="${p.hairShade}" stroke-width="1.1" fill="none" opacity="0.24" stroke-linecap="round"/>`;
+    case "sidepart":
+      // A formal comb-over: fuller at the temples, with a crisp parting line.
+      return `
+  <path d="M40.4 34.6C40.8 22.6 48.8 13.8 60 13.8C71.2 13.8 79.2 22.6 79.6 33.4C77 29.6 72.8 27 67.6 25.8C62.8 24.8 58 25.2 53.6 27C49 29 45 31.6 42.6 34.8C42 35.4 40.4 35.2 40.4 34.6Z" fill="${hairFill}"/>
+  <path d="M42.6 34.4C42 36.6 42 38.6 42.6 40.2L45.2 39.6C44.8 38 44.8 36.2 45.2 34.4Z" fill="${hairFill}"/>
+  <path d="M77.4 33.4C78 35.6 78 37.6 77.4 39.2L74.8 38.6C75.2 37 75.2 35.2 74.8 33.4Z" fill="${hairFill}"/>
+  <path d="M50.2 18.4C51.4 22 51.8 26 51.6 30.2" stroke="${p.hairShade}" stroke-width="0.9" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M44.6 28.4Q51 23.6 58.6 24" stroke="${p.hairLight}" stroke-width="1.7" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M63.6 25.6Q69.4 25.4 74.4 28.2" stroke="${p.hairShade}" stroke-width="1.1" fill="none" opacity="0.2" stroke-linecap="round"/>`;
     case "crop":
       return `
   <path d="M41.8 32C43.6 24 51.2 19.6 60 19.6C68.8 19.6 76.4 24 78.2 32C74 27.8 67.4 25.8 60 25.8C52.6 25.8 46 27.8 41.8 32Z" fill="${hairFill}"/>
   <path d="M40.8 32.6C40.4 34.8 40.4 37 40.8 38.8L43 38.2C42.6 36.4 42.6 34.6 43 32.8Z" fill="${hairFill}"/>
   <path d="M79.2 32.6C79.6 34.8 79.6 37 79.2 38.8L77 38.2C77.4 36.4 77.4 34.6 77 32.8Z" fill="${hairFill}"/>
   <path d="M45.8 25.2Q52.4 21.6 60 21.4" stroke="${p.hairLight}" stroke-width="1.5" fill="none" opacity="0.24" stroke-linecap="round"/>`;
+    case "curly":
+      // Overlapping circles give the silhouette its springy, uneven edge.
+      return `
+  <path d="M41.4 33.4C41.4 24.2 49.4 17.8 60 17.8C70.6 17.8 78.6 24.2 78.6 33.4C76.2 29.8 72.2 27.2 67.8 25.8C62.6 24.2 57.4 24.2 52.2 25.8C47.8 27.2 43.8 29.8 41.4 33.4Z" fill="${hairFill}"/>
+  <circle cx="45" cy="27.4" r="5.2" fill="${hairFill}"/>
+  <circle cx="52.8" cy="21.8" r="5.6" fill="${hairFill}"/>
+  <circle cx="60" cy="20.2" r="5.8" fill="${hairFill}"/>
+  <circle cx="67.2" cy="21.8" r="5.6" fill="${hairFill}"/>
+  <circle cx="75" cy="27.4" r="5.2" fill="${hairFill}"/>
+  <circle cx="42.4" cy="32.2" r="4.2" fill="${hairFill}"/>
+  <circle cx="77.6" cy="32.2" r="4.2" fill="${hairFill}"/>
+  <path d="M47.2 23.2Q50.6 21 54.4 21.8" stroke="${p.hairLight}" stroke-width="1.4" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M57 18.6Q61 17.6 64.8 19.2" stroke="${p.hairLight}" stroke-width="1.4" fill="none" opacity="0.24" stroke-linecap="round"/>
+  <path d="M68.8 23Q72.2 22.2 74.8 24.6" stroke="${p.hairShade}" stroke-width="1.2" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M43.6 30.6Q44.2 32.8 43.2 34.6" stroke="${p.hairShade}" stroke-width="1.1" fill="none" opacity="0.28" stroke-linecap="round"/>
+  <path d="M76.4 30.6Q75.8 32.8 76.8 34.6" stroke="${p.hairShade}" stroke-width="1.1" fill="none" opacity="0.2" stroke-linecap="round"/>`;
+    case "buzz":
+      // A close fade: the hair hugs the skull, with short sideburns and a soft
+      // hairline shadow so it reads as cropped hair rather than a bald cap.
+      return `
+  <path d="M42.2 33.8C43.2 23.8 50.6 14.8 60 14.8C69.4 14.8 76.8 23.8 77.8 33.8C74.4 30.6 67.8 28.8 60 28.8C52.2 28.8 45.6 30.6 42.2 33.8Z" fill="${hairFill}"/>
+  <path d="M42.6 33.8C42 35.6 42 37.4 42.6 39L44.8 38.6C44.4 37 44.4 35.4 44.8 33.8Z" fill="${hairFill}"/>
+  <path d="M77.4 33.8C78 35.6 78 37.4 77.4 39L75.2 38.6C75.6 37 75.6 35.4 75.2 33.8Z" fill="${hairFill}"/>
+  <path d="M45.4 30.2C48.2 28.6 52.2 27.8 56.4 27.8" stroke="${p.hairShade}" stroke-width="0.9" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M74.6 30.2C71.8 28.6 67.8 27.8 63.6 27.8" stroke="${p.hairShade}" stroke-width="0.9" fill="none" opacity="0.22" stroke-linecap="round"/>
+  <path d="M48 24.6Q53.6 22.6 60 22.6" stroke="${p.hairLight}" stroke-width="1" fill="none" opacity="0.16" stroke-linecap="round"/>`;
   }
 }
 
@@ -268,8 +320,7 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     // straight-sided cap cut from the same black cloth as the sherwani and worn
     // at convocations, Sir Syed Day, Hall functions and union events. Event
     // photographs show a folded brow band and a centre seam, with no tassel,
-    // button or gold trim — the sober shape is what makes it read as AMU.
-    // The crescent-and-star mark on the band ties it to the University seal.
+    // button or badge — the sober, unmarked shape is what makes it read as AMU.
     const capTop = shade(capBase, 0.1);
     const capEdge = shade(capBase, -0.34);
     return `
@@ -283,8 +334,7 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
     <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
     <path d="M58.4 10.1Q60 11.5 61.6 10.1" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
-    <path d="M59.2 22.9a2.9 2.9 0 1 0 0 4.6 2.3 2.3 0 1 1 0-4.6Z" fill="#e8cf94"/>
-    <path d="M61.2 23.2l.52 1.16 1.26.14-.94.85.26 1.26-1.1-.66-1.1.66.26-1.26-.94-.85 1.26-.14Z" fill="#e8cf94"/>
+    <path d="M42.2 23.4C48.6 24.6 54 25 60 25C66 25 71.4 24.6 77.8 23.4" stroke="${capEdge}" stroke-width="0.55" fill="none" opacity="0.2"/>
   </g>`;
   }
 
@@ -311,26 +361,37 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
   }
 
   if (cap === "amu-baseball") {
-    // Everyday AMU cap: a general curved-brim cap in University maroon with
-    // AMU across the front panel. Distinct silhouette from the two topis.
+    // Everyday AMU cap: a low, rounded six-panel crown with a deep curved bill
+    // and AMU embroidered across the front panel. The lower crown and fuller
+    // bill keep it clearly a baseball cap rather than another topi.
     const crown = "#6f3329";
     const crownLight = "#8c4436";
     const crownDark = "#48211a";
-    const gold = "#e8cf94";
+    const crownDeep = "#3a1a14";
+    const gold = "#f0d9a4";
     return `
   <g>
-    <path d="M38.8 25.6C38.6 16.2 47.4 9.4 60 9.4C72.6 9.4 81.4 16.2 81.2 25.6Z" fill="${crown}"/>
-    <path d="M60 9.6C49.4 9.6 41.6 15.4 40 23.2C44.8 20.4 51.8 18.8 60 18.8Z" fill="${crownLight}" opacity="0.35"/>
-    <path d="M60 9.6C70.6 9.6 78.4 15.4 80 23.2C75.2 20.4 68.2 18.8 60 18.8Z" fill="${crownDark}" opacity="0.22"/>
-    <path d="M60 10V24.6" stroke="${crownDark}" stroke-width="0.55" opacity="0.35"/>
-    <path d="M49.2 12.6Q43.4 18 42.8 25.2" stroke="${crownDark}" stroke-width="0.55" fill="none" opacity="0.28"/>
-    <path d="M70.8 12.6Q76.6 18 77.2 25.2" stroke="${crownDark}" stroke-width="0.55" fill="none" opacity="0.28"/>
-    <circle cx="60" cy="9.8" r="1.15" fill="${crownDark}"/>
-    <circle cx="60" cy="9.8" r="0.55" fill="${crownLight}" opacity="0.6"/>
-    <text x="60" y="23" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.4" font-weight="800" letter-spacing="0.45" fill="${gold}">AMU</text>
-    <path d="M35.8 25.4C41.2 27.8 49.8 28.5 60 28.5C70.2 28.5 78.8 27.8 84.2 25.4L84 27.5C78.8 30.4 70.2 31.2 60 31.2C49.8 31.2 41.2 30.4 36 27.5Z" fill="${crownDark}" stroke="${crownDark}" stroke-width="0.7" stroke-linejoin="round"/>
-    <path d="M40.4 28.5C45.8 30 74.2 30 79.6 28.5" stroke="${crown}" stroke-width="0.5" fill="none" opacity="0.3"/>
-    <path d="M44.4 26.8C49.2 28.2 70.8 28.2 75.6 26.8" stroke="${crownLight}" stroke-width="0.4" fill="none" opacity="0.22"/>
+    <!-- crown -->
+    <path d="M37.4 24.6C37.2 16 47 9.2 60 9.2C73 9.2 82.8 16 82.6 24.6Z" fill="${crown}"/>
+    <!-- left panel catches the light, right panel falls away -->
+    <path d="M60 9.4C49.2 9.4 41.4 15 39.6 22.6C45 19.8 52.2 18.2 60 18.2Z" fill="${crownLight}" opacity="0.38"/>
+    <path d="M60 9.4C70.8 9.4 78.6 15 80.4 22.6C75 19.8 67.8 18.2 60 18.2Z" fill="${crownDark}" opacity="0.26"/>
+    <!-- panel seams -->
+    <path d="M60 9.6V23.6" stroke="${crownDark}" stroke-width="0.5" opacity="0.32"/>
+    <path d="M49.4 11.4Q43.8 16.6 43 23.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.26"/>
+    <path d="M70.6 11.4Q76.2 16.6 77 23.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.26"/>
+    <!-- button -->
+    <circle cx="60" cy="9.5" r="1.2" fill="${crownDark}"/>
+    <circle cx="60" cy="9.5" r="0.55" fill="${crownLight}" opacity="0.55"/>
+    <!-- embroidery -->
+    <text x="60" y="21.4" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.5" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
+    <path d="M53.6 22.6C56 23.1 64 23.1 66.4 22.6" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
+    <!-- curved bill, drawn last so it sits over the brow -->
+    <path d="M34.8 23.9C40.4 27 49.6 28.2 60 28.2C70.4 28.2 79.6 27 85.2 23.9L84.8 26.8C79.2 30.6 70.2 32.2 60 32.2C49.8 32.2 40.8 30.6 35.2 26.8Z" fill="${crownDark}" stroke="${crownDeep}" stroke-width="0.7" stroke-linejoin="round"/>
+    <path d="M36.4 25C42 27.6 50.6 28.7 60 28.7C69.4 28.7 78 27.6 83.6 25" stroke="${crown}" stroke-width="0.55" fill="none" opacity="0.45"/>
+    <path d="M38.2 29.4C44.2 31.6 51.8 32.4 60 32.4C68.2 32.4 75.8 31.6 81.8 29.4" stroke="${crownDeep}" stroke-width="0.5" fill="none" opacity="0.45"/>
+    <!-- soft shadow cast on the brow -->
+    <path d="M39.4 31.6C45.4 33.4 52.6 34.2 60 34.2C67.4 34.2 74.6 33.4 80.6 31.6" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
   </g>`;
   }
 
@@ -435,8 +496,8 @@ function headFrontMarkup(
   const hairFill = `url(#hair-${uid})`;
   const skinFill = `url(#skin-${uid})`;
   const isHijab = style.id === "hijab";
-  // Long hair and the scarf cover the ears; short cuts leave them showing.
-  const showEars = style.id === "swept" || style.id === "crop";
+  // Long hair and the scarf cover the ears; the men's cuts leave them showing.
+  const showEars = style.group === "men";
 
   const ears = showEars
     ? `

@@ -14,7 +14,15 @@ export type CapStyle = "amu-cap" | "amusu" | "amu-baseball" | "grad-cap" | "none
  * Head styles. These are drawn in code (`apps/web/lib/avatar-art.ts`) — no
  * image assets — so they scale cleanly from the 28 px HUD to a 350 px card.
  */
-export type FaceId = "hijab" | "long" | "waves" | "swept" | "crop";
+export type FaceId =
+  | "hijab"
+  | "long"
+  | "waves"
+  | "swept"
+  | "sidepart"
+  | "crop"
+  | "curly"
+  | "buzz";
 export type PinStyle =
   | "none"
   | "zhcet"
@@ -95,12 +103,36 @@ export const AVATAR_FACES: AvatarFace[] = [
     frames: "#2f6b3f",
   },
   {
+    id: "sidepart",
+    label: "Neat side part",
+    group: "men",
+    hair: "#2f211a",
+    capAllowed: true,
+    frames: "#2b2320",
+  },
+  {
     id: "crop",
     label: "Short crop",
     group: "men",
     hair: "#1d1410",
     capAllowed: true,
     frames: "#2b2320",
+  },
+  {
+    id: "curly",
+    label: "Short curls",
+    group: "men",
+    hair: "#1d1410",
+    capAllowed: true,
+    frames: "#6f5b45",
+  },
+  {
+    id: "buzz",
+    label: "Buzz cut",
+    group: "men",
+    hair: "#2f211a",
+    capAllowed: true,
+    frames: "#2f6b3f",
   },
 ];
 
@@ -189,12 +221,12 @@ export const ACCENT_COLOURS = [
  * Headwear choices.
  *
  * - `amu-cap` is the plain cloth topi worn with the sherwani at convocations,
- *   Sir Syed Day and Hall functions — flat-crowned and cut from the same cloth
- *   as the coat, now carrying the University's crescent-and-star mark.
+ *   Sir Syed Day and Hall functions — flat-crowned, cut from the same cloth
+ *   as the coat and kept unmarked, the way the real topi is worn.
  * - `amusu` is the Students' Union cap: the same topi silhouette in the navy
  *   the union wears, with the union's name across an ivory band.
- * - `amu-baseball` is the everyday AMU cap: a general curved-brim cap with
- *   AMU across the front.
+ * - `amu-baseball` is the everyday AMU cap: a curved-brim cap with AMU
+ *   embroidered across the front panel.
  */
 export const CAP_OPTIONS: { id: CapStyle; label: string }[] = [
   { id: "amu-cap", label: "AMU Topi" },
