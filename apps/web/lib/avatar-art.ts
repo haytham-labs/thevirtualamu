@@ -372,26 +372,26 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const gold = "#f0d9a4";
     return `
   <g>
-    <!-- crown: follows the skull at the temples, front edge tucked under the bill -->
-    <path d="M38.5 30.4C37.6 18.4 47 10 60 10C73 10 82.4 18.4 81.5 30.4C78.4 27.6 73.8 25.8 69.2 24.8C66 24.2 63 24 60 24C57 24 54 24.2 50.8 24.8C46.2 25.8 41.6 27.6 38.5 30.4Z" fill="${crown}"/>
+    <!-- crown: sits down on the skull, front edge tucked under the bill -->
+    <path d="M39 30.4C38.2 19.4 47.4 11.5 60 11.5C72.6 11.5 81.8 19.4 81 30.4C78 27.6 73.6 25.8 69.2 24.8C66 24.2 63 24 60 24C57 24 54 24.2 50.8 24.8C46.4 25.8 42 27.6 39 30.4Z" fill="${crown}"/>
     <!-- left panel catches the light, right panel falls away -->
-    <path d="M60 10.2C49.4 10.2 41.4 16.6 39.8 26.2C45 22.8 52 20.8 60 20.8Z" fill="${crownLight}" opacity="0.34"/>
-    <path d="M60 10.2C70.6 10.2 78.6 16.6 80.2 26.2C75 22.8 68 20.8 60 20.8Z" fill="${crownDark}" opacity="0.24"/>
+    <path d="M60 11.7C49.6 11.7 41.8 17.8 40.2 26.6C45.4 23.2 52.2 21.2 60 21.2Z" fill="${crownLight}" opacity="0.34"/>
+    <path d="M60 11.7C70.4 11.7 78.2 17.8 79.8 26.6C74.6 23.2 67.8 21.2 60 21.2Z" fill="${crownDark}" opacity="0.24"/>
     <!-- panel seams -->
-    <path d="M60 10.4V24.2" stroke="${crownDark}" stroke-width="0.5" opacity="0.3"/>
-    <path d="M48.8 12.6Q42.6 19 42 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
-    <path d="M71.2 12.6Q77.4 19 78 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
+    <path d="M60 11.9V24.2" stroke="${crownDark}" stroke-width="0.5" opacity="0.3"/>
+    <path d="M49.4 13.8Q43.4 19.6 42.8 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
+    <path d="M70.6 13.8Q76.6 19.6 77.2 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
     <!-- button -->
-    <circle cx="60" cy="10" r="1.2" fill="${crownDark}"/>
-    <circle cx="60" cy="10" r="0.55" fill="${crownLight}" opacity="0.55"/>
+    <circle cx="60" cy="11.7" r="1.2" fill="${crownDark}"/>
+    <circle cx="60" cy="11.7" r="0.55" fill="${crownLight}" opacity="0.55"/>
     <!-- embroidery -->
-    <text x="60" y="21.6" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
-    <path d="M53.4 22.8C55.8 23.3 64.2 23.3 66.6 22.8" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
+    <text x="60" y="22.6" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
+    <path d="M53.4 23.6C55.8 24.1 64.2 24.1 66.6 23.6" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
     <!-- bill: a darker top surface with a lit leading edge, then the underside -->
-    <path d="M41 23.8C46.2 26.4 52.8 27.4 60 27.4C67.2 27.4 73.8 26.4 79 23.8L78.6 26.8C73.6 30.2 67.2 31.6 60 31.6C52.8 31.6 46.4 30.2 41.4 26.8Z" fill="${crownDark}"/>
-    <path d="M41.4 26.8C46.4 30.2 52.8 31.6 60 31.6C67.2 31.6 73.6 30.2 78.6 26.8L78.4 27.6C73.6 31 67.2 32.4 60 32.4C52.8 32.4 46.4 31 41.6 27.6Z" fill="${crownDeep}" stroke="${crownDeep}" stroke-width="0.4" stroke-linejoin="round"/>
-    <path d="M41.8 24.8C46.8 27.2 53.2 28.2 60 28.2C66.8 28.2 73.2 27.2 78.2 24.8" stroke="${crown}" stroke-width="0.6" fill="none" opacity="0.55"/>
-    <path d="M43.4 28.2C47.4 29.8 53.4 30.6 60 30.6C66.6 30.6 72.6 29.8 76.6 28.2" stroke="${crownLight}" stroke-width="0.5" fill="none" opacity="0.3"/>
+    <path d="M41 23.6C46.2 26.2 52.8 27.2 60 27.2C67.2 27.2 73.8 26.2 79 23.6L78.6 28C73.6 30.6 67.2 31.8 60 31.8C52.8 31.8 46.4 30.6 41.4 28Z" fill="${crownLight}"/>
+    <path d="M41.4 28C46.4 30.6 52.8 31.8 60 31.8C67.2 31.8 73.6 30.6 78.6 28L78.4 28.8C73.6 31.4 67.2 32.4 60 32.4C52.8 32.4 46.4 31.4 41.6 28.8Z" fill="${crownDeep}" stroke="${crownDeep}" stroke-width="0.4" stroke-linejoin="round"/>
+    <path d="M41.8 24.6C46.8 27 53.2 28 60 28C66.8 28 73.2 27 78.2 24.6" stroke="${crownDeep}" stroke-width="0.6" fill="none" opacity="0.45"/>
+    <path d="M43.4 27.4C47.4 29.2 53.4 30 60 30C66.6 30 72.6 29.2 76.6 27.4" stroke="#ffffff" stroke-width="0.5" fill="none" opacity="0.14"/>
     <!-- soft shadow cast on the brow -->
     <path d="M42.4 31.4C47.4 32.8 53.6 33.6 60 33.6C66.4 33.6 72.6 32.8 77.6 31.4" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
   </g>`;
