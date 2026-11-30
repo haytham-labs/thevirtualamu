@@ -9,12 +9,20 @@
  * on your avatar everywhere, with no asset pipeline.
  */
 
-export type CapStyle = "amu-cap" | "grad-cap" | "turban" | "none";
+export type CapStyle = "amu-cap" | "amusu" | "amu-baseball" | "grad-cap" | "none";
 /**
  * Head styles. These are drawn in code (`apps/web/lib/avatar-art.ts`) — no
  * image assets — so they scale cleanly from the 28 px HUD to a 350 px card.
  */
-export type FaceId = "hijab" | "long" | "waves" | "swept" | "crop";
+export type FaceId =
+  | "hijab"
+  | "long"
+  | "waves"
+  | "swept"
+  | "sidepart"
+  | "crop"
+  | "curly"
+  | "buzz";
 export type PinStyle =
   | "none"
   | "zhcet"
@@ -55,7 +63,7 @@ export interface AvatarFace {
   group: "women" | "men";
   /** Hair colour this style is previewed with. */
   hair: string;
-  /** A headscarf has no room for a cap or turban. */
+  /** A headscarf has no room for a cap. */
   capAllowed: boolean;
   /** Frame colour used when this head wears spectacles. */
   frames: string;
@@ -95,12 +103,36 @@ export const AVATAR_FACES: AvatarFace[] = [
     frames: "#2f6b3f",
   },
   {
+    id: "sidepart",
+    label: "Neat side part",
+    group: "men",
+    hair: "#2f211a",
+    capAllowed: true,
+    frames: "#2b2320",
+  },
+  {
     id: "crop",
     label: "Short crop",
     group: "men",
     hair: "#1d1410",
     capAllowed: true,
     frames: "#2b2320",
+  },
+  {
+    id: "curly",
+    label: "Short curls",
+    group: "men",
+    hair: "#1d1410",
+    capAllowed: true,
+    frames: "#6f5b45",
+  },
+  {
+    id: "buzz",
+    label: "Buzz cut",
+    group: "men",
+    hair: "#2f211a",
+    capAllowed: true,
+    frames: "#2f6b3f",
   },
 ];
 
@@ -146,7 +178,6 @@ export const AVATAR_GEOMETRY = {
   head: { cx: 60, cy: 39, r: 17 },
   cap: { x: 40, y: 10, w: 40, h: 16, rx: 4 },
   capBrim: { x: 39.4, y: 21.5, w: 41.2, h: 7.1, rx: 3.5 },
-  turban: { cx: 60, cy: 20, rx: 21, ry: 10 },
   gradBoard: { x: 36, y: 16, w: 48, h: 5, rx: 1 },
   gradTop: { x: 44, y: 10, w: 32, h: 7, rx: 1 },
   stoleLeft: { x: 47.8, y: 70.4, w: 7.2, h: 51.6, rx: 2 },
@@ -187,16 +218,37 @@ export const ACCENT_COLOURS = [
 ];
 
 /**
- * Headwear choices. `amu-cap` is the plain cloth topi worn with the sherwani
- * at AMU convocations, Sir Syed Day and Hall functions — flat-crowned and
- * cut from the same cloth as the coat, not a fez or a graduation cap.
+ * Headwear choices.
+ *
+ * - `amu-cap` is the plain cloth topi worn with the sherwani at convocations,
+ *   Sir Syed Day and Hall functions — flat-crowned, cut from the same cloth
+ *   as the coat and kept unmarked, the way the real topi is worn.
+ * - `amusu` is the Students' Union cap: the same topi silhouette in the navy
+ *   the union wears, with the union's name across an ivory band.
+ * - `amu-baseball` is the everyday AMU cap: a curved-brim cap with AMU
+ *   embroidered across the front panel.
  */
 export const CAP_OPTIONS: { id: CapStyle; label: string }[] = [
   { id: "amu-cap", label: "AMU Topi" },
+  { id: "amusu", label: "AMUSU" },
+  { id: "amu-baseball", label: "AMU Cap" },
   { id: "grad-cap", label: "Graduation Cap" },
-  { id: "turban", label: "Turban" },
   { id: "none", label: "No Cap" },
 ];
+
+/**
+ * Old saved avatars may still name the removed turban. They inherit the
+ * AMUSU cap rather than losing their headwear entirely.
+ */
+const CAP_ALIASES: Record<string, CapStyle> = { turban: "amusu" };
+
+export function normalizeCap(cap?: string | null): CapStyle {
+  if (!cap) return "none";
+  const key = CAP_ALIASES[cap] ?? cap;
+  return CAP_OPTIONS.some((option) => option.id === key)
+    ? (key as CapStyle)
+    : "none";
+}
 
 export const PIN_OPTIONS: { id: PinStyle; label: string }[] = [
   { id: "none", label: "No pin" },
@@ -295,7 +347,7 @@ export const AVATAR_PRESETS: AvatarConfig[] = [
     hair: "#1d1410",
     sherwani: "#6f3329",
     pajama: "#f6f1e6",
-    cap: "turban",
+    cap: "amu-cap",
     accent: "#e8cf94",
     pin: "law",
     stole: false,

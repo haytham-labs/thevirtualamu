@@ -1,7 +1,7 @@
 "use client";
 
 import type { AvatarConfig } from "@amu/config";
-import { DEFAULT_AVATAR, XP_RULES } from "@amu/config";
+import { DEFAULT_AVATAR, XP_RULES, normalizeCap } from "@amu/config";
 import type { Role } from "@amu/shared";
 
 export interface PlayerProfile {
@@ -111,7 +111,9 @@ export const playerStore = {
     state = {
       ...EMPTY_STATE,
       ...stored,
-      avatar: stored?.avatar ?? DEFAULT_AVATAR,
+      avatar: stored?.avatar
+        ? { ...stored.avatar, cap: normalizeCap(stored.avatar.cap) }
+        : DEFAULT_AVATAR,
       acceptedQuests: stored?.acceptedQuests ?? [],
       submittedQuests: stored?.submittedQuests ?? [],
       completedQuests: stored?.completedQuests ?? [],
