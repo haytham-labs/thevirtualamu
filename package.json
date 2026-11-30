@@ -23,7 +23,7 @@
   "devDependencies": {
     "@types/node": "^22.15.3",
     "topojson-client": "^3.1.0",
-    "turbo": "^2.5.0",
+    "turbo": "^2.11.13",
     "typescript": "^5.8.3"
   }
 }
