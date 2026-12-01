@@ -325,15 +325,15 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const capEdge = shade(capBase, -0.34);
     return `
   <g>
-    <path d="M40.4 25.8L42 15.2C42.3 12.4 45.4 11 49.4 10.2C56.2 9 63.8 9 70.6 10.2C74.6 11 77.7 12.4 78 15.2L79.6 25.8Z" fill="${capBase}"/>
-    <path d="M45.4 13.9C52.3 12.1 67.7 12.1 74.6 13.9C67.7 15.9 52.3 15.9 45.4 13.9Z" fill="${capTop}"/>
+    <path d="M40.2 25.8L41.6 11.4C41.9 8.4 45 6.8 49.2 6C56 4.8 64 4.8 70.8 6C75 6.8 78.1 8.4 78.4 11.4L79.8 25.8Z" fill="${capBase}"/>
+    <path d="M45.2 9.6C52.2 7.8 67.8 7.8 74.8 9.6C67.8 11.6 52.2 11.6 45.2 9.6Z" fill="${capTop}"/>
     <path d="M39.8 24.4C39.4 26.8 49 28.6 60 28.6C71 28.6 80.6 26.8 80.2 24.4C79.5 22.5 70.7 21.5 60 21.5C49.3 21.5 40.5 22.5 39.8 24.4Z" fill="${capBase}"/>
     <path d="M40.9 24.2C42.7 22.5 50.1 21.7 60 21.7C69.9 21.7 77.3 22.5 79.1 24.2" stroke="${capTop}" stroke-width="0.7" fill="none" opacity="0.5"/>
     <path d="M40.6 26.5C43.3 28 51.1 28.8 60 28.8C68.9 28.8 76.7 28 79.4 26.5" stroke="${capEdge}" stroke-width="0.7" fill="none" opacity="0.45"/>
-    <path d="M60 10.3V21.8" stroke="${capEdge}" stroke-width="0.6" opacity="0.3"/>
-    <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
-    <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
-    <path d="M58.4 10.1Q60 11.5 61.6 10.1" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
+    <path d="M60 5.9V21.8" stroke="${capEdge}" stroke-width="0.6" opacity="0.3"/>
+    <path d="M44.2 9C43.4 12.8 43 17.2 43.2 21.8" stroke="${capTop}" stroke-width="1.1" opacity="0.22" stroke-linecap="round"/>
+    <path d="M75.8 9.4C76.4 13.2 76.7 17.4 76.5 22" stroke="${capEdge}" stroke-width="1.4" opacity="0.18" stroke-linecap="round"/>
+    <path d="M58.4 5.7Q60 7.3 61.6 5.7" stroke="${capEdge}" stroke-width="0.6" fill="none" opacity="0.35"/>
     <path d="M42.2 23.4C48.6 24.6 54 25 60 25C66 25 71.4 24.6 77.8 23.4" stroke="${capEdge}" stroke-width="0.55" fill="none" opacity="0.2"/>
   </g>`;
   }
@@ -348,22 +348,23 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const band = "#f4edda";
     return `
   <g>
-    <path d="M40.4 25.8L42 15.2C42.3 12.4 45.4 11 49.4 10.2C56.2 9 63.8 9 70.6 10.2C74.6 11 77.7 12.4 78 15.2L79.6 25.8Z" fill="${navy}"/>
-    <path d="M45.4 13.9C52.3 12.1 67.7 12.1 74.6 13.9C67.7 15.9 52.3 15.9 45.4 13.9Z" fill="${navyLight}"/>
+    <path d="M40.2 25.8L41.6 11.4C41.9 8.4 45 6.8 49.2 6C56 4.8 64 4.8 70.8 6C75 6.8 78.1 8.4 78.4 11.4L79.8 25.8Z" fill="${navy}"/>
+    <path d="M45.2 9.6C52.2 7.8 67.8 7.8 74.8 9.6C67.8 11.6 52.2 11.6 45.2 9.6Z" fill="${navyLight}"/>
     <path d="M40.2 24.3C39.9 26.6 49.2 28.4 60 28.4C70.8 28.4 80.1 26.6 79.8 24.3C79.1 22.4 70.6 21.6 60 21.6C49.4 21.6 40.9 22.4 40.2 24.3Z" fill="${band}"/>
     <path d="M41.4 24.1C43.2 22.5 50.4 21.8 60 21.8C69.6 21.8 76.8 22.5 78.6 24.1" stroke="${navyLight}" stroke-width="0.6" fill="none" opacity="0.45"/>
     <path d="M41.2 26.3C43.8 27.8 51.3 28.6 60 28.6C68.7 28.6 76.2 27.8 78.8 26.3" stroke="${navyDark}" stroke-width="0.6" fill="none" opacity="0.32"/>
-    <path d="M60 10.3V21.9" stroke="${navyDark}" stroke-width="0.6" opacity="0.3"/>
-    <path d="M44.4 13.4C43.6 16.4 43.2 19.4 43.4 22.2" stroke="${navyLight}" stroke-width="1.1" opacity="0.24" stroke-linecap="round"/>
-    <path d="M75.6 13.8C76.2 16.8 76.5 19.7 76.3 22.3" stroke="${navyDark}" stroke-width="1.4" opacity="0.2" stroke-linecap="round"/>
+    <path d="M60 5.9V21.9" stroke="${navyDark}" stroke-width="0.6" opacity="0.3"/>
+    <path d="M44.2 9C43.4 12.8 43 17.2 43.2 21.8" stroke="${navyLight}" stroke-width="1.1" opacity="0.24" stroke-linecap="round"/>
+    <path d="M75.8 9.4C76.4 13.2 76.7 17.4 76.5 22" stroke="${navyDark}" stroke-width="1.4" opacity="0.2" stroke-linecap="round"/>
     <text x="60" y="26.95" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="4.35" font-weight="800" letter-spacing="0.22" fill="${navy}">AMUSU</text>
   </g>`;
   }
 
   if (cap === "amu-baseball") {
-    // Everyday AMU cap: a low, rounded six-panel crown with a deep curved bill
-    // and AMU embroidered across the front panel. The lower crown and fuller
-    // bill keep it clearly a baseball cap rather than another topi.
+    // Everyday AMU cap: a low six-panel crown that sits down on the skull, a
+    // broad curved bill with a lit top surface, and AMU embroidered on the
+    // front panel. The bill meets the crown at the hairline so the cap reads
+    // as worn rather than perched on top of the head.
     const crown = "#6f3329";
     const crownLight = "#8c4436";
     const crownDark = "#48211a";
@@ -371,27 +372,28 @@ function capMarkup(config: AvatarConfig, p: Palette, capAllowed: boolean): strin
     const gold = "#f0d9a4";
     return `
   <g>
-    <!-- crown -->
-    <path d="M37.4 24.6C37.2 16 47 9.2 60 9.2C73 9.2 82.8 16 82.6 24.6Z" fill="${crown}"/>
+    <!-- crown: sits down on the skull, front edge tucked under the bill -->
+    <path d="M39 30.4C38.2 19.4 47.4 11.5 60 11.5C72.6 11.5 81.8 19.4 81 30.4C78 27.6 73.6 25.8 69.2 24.8C66 24.2 63 24 60 24C57 24 54 24.2 50.8 24.8C46.4 25.8 42 27.6 39 30.4Z" fill="${crown}"/>
     <!-- left panel catches the light, right panel falls away -->
-    <path d="M60 9.4C49.2 9.4 41.4 15 39.6 22.6C45 19.8 52.2 18.2 60 18.2Z" fill="${crownLight}" opacity="0.38"/>
-    <path d="M60 9.4C70.8 9.4 78.6 15 80.4 22.6C75 19.8 67.8 18.2 60 18.2Z" fill="${crownDark}" opacity="0.26"/>
+    <path d="M60 11.7C49.6 11.7 41.8 17.8 40.2 26.6C45.4 23.2 52.2 21.2 60 21.2Z" fill="${crownLight}" opacity="0.34"/>
+    <path d="M60 11.7C70.4 11.7 78.2 17.8 79.8 26.6C74.6 23.2 67.8 21.2 60 21.2Z" fill="${crownDark}" opacity="0.24"/>
     <!-- panel seams -->
-    <path d="M60 9.6V23.6" stroke="${crownDark}" stroke-width="0.5" opacity="0.32"/>
-    <path d="M49.4 11.4Q43.8 16.6 43 23.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.26"/>
-    <path d="M70.6 11.4Q76.2 16.6 77 23.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.26"/>
+    <path d="M60 11.9V24.2" stroke="${crownDark}" stroke-width="0.5" opacity="0.3"/>
+    <path d="M49.4 13.8Q43.4 19.6 42.8 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
+    <path d="M70.6 13.8Q76.6 19.6 77.2 26.8" stroke="${crownDark}" stroke-width="0.5" fill="none" opacity="0.24"/>
     <!-- button -->
-    <circle cx="60" cy="9.5" r="1.2" fill="${crownDark}"/>
-    <circle cx="60" cy="9.5" r="0.55" fill="${crownLight}" opacity="0.55"/>
+    <circle cx="60" cy="11.7" r="1.2" fill="${crownDark}"/>
+    <circle cx="60" cy="11.7" r="0.55" fill="${crownLight}" opacity="0.55"/>
     <!-- embroidery -->
-    <text x="60" y="21.4" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.5" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
-    <path d="M53.6 22.6C56 23.1 64 23.1 66.4 22.6" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
-    <!-- curved bill, drawn last so it sits over the brow -->
-    <path d="M34.8 23.9C40.4 27 49.6 28.2 60 28.2C70.4 28.2 79.6 27 85.2 23.9L84.8 26.8C79.2 30.6 70.2 32.2 60 32.2C49.8 32.2 40.8 30.6 35.2 26.8Z" fill="${crownDark}" stroke="${crownDeep}" stroke-width="0.7" stroke-linejoin="round"/>
-    <path d="M36.4 25C42 27.6 50.6 28.7 60 28.7C69.4 28.7 78 27.6 83.6 25" stroke="${crown}" stroke-width="0.55" fill="none" opacity="0.45"/>
-    <path d="M38.2 29.4C44.2 31.6 51.8 32.4 60 32.4C68.2 32.4 75.8 31.6 81.8 29.4" stroke="${crownDeep}" stroke-width="0.5" fill="none" opacity="0.45"/>
+    <text x="60" y="22.6" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.55" fill="${gold}">AMU</text>
+    <path d="M53.4 23.6C55.8 24.1 64.2 24.1 66.6 23.6" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.35"/>
+    <!-- bill: a darker top surface with a lit leading edge, then the underside -->
+    <path d="M41 23.6C46.2 26.2 52.8 27.2 60 27.2C67.2 27.2 73.8 26.2 79 23.6L78.6 28C73.6 30.6 67.2 31.8 60 31.8C52.8 31.8 46.4 30.6 41.4 28Z" fill="${crownLight}"/>
+    <path d="M41.4 28C46.4 30.6 52.8 31.8 60 31.8C67.2 31.8 73.6 30.6 78.6 28L78.4 28.8C73.6 31.4 67.2 32.4 60 32.4C52.8 32.4 46.4 31.4 41.6 28.8Z" fill="${crownDeep}" stroke="${crownDeep}" stroke-width="0.4" stroke-linejoin="round"/>
+    <path d="M41.8 24.6C46.8 27 53.2 28 60 28C66.8 28 73.2 27 78.2 24.6" stroke="${crownDeep}" stroke-width="0.6" fill="none" opacity="0.45"/>
+    <path d="M43.4 27.4C47.4 29.2 53.4 30 60 30C66.6 30 72.6 29.2 76.6 27.4" stroke="#ffffff" stroke-width="0.5" fill="none" opacity="0.14"/>
     <!-- soft shadow cast on the brow -->
-    <path d="M39.4 31.6C45.4 33.4 52.6 34.2 60 34.2C67.4 34.2 74.6 33.4 80.6 31.6" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
+    <path d="M42.4 31.4C47.4 32.8 53.6 33.6 60 33.6C66.4 33.6 72.6 32.8 77.6 31.4" stroke="${crownDeep}" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round"/>
   </g>`;
   }
 
