@@ -1,7 +1,7 @@
 # ── Build stage ────────────────────────────────────────────────
 # Build context is the monorepo root:
 #   docker build -f apps/realtime/Dockerfile -t virtual-amu-realtime .
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json tsconfig.base.json ./
@@ -16,7 +16,7 @@ COPY apps/realtime apps/realtime
 RUN pnpm --filter @amu/realtime build
 
 # ── Production dependencies ────────────────────────────────────
-FROM node:22-alpine AS prod-deps
+FROM node:25-alpine AS prod-deps
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
@@ -26,7 +26,7 @@ COPY packages/config/package.json packages/config/package.json
 RUN pnpm install --frozen-lockfile --prod --filter @amu/realtime...
 
 # ── Runtime stage ──────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 RUN addgroup -S alig && adduser -S alig -G alig
