@@ -20,7 +20,7 @@
     "aws4fetch": "^1.0.20",
     "livekit-server-sdk": "^2.20.1",
     "next": "^15.4.0",
-    "phaser": "^3.90.0",
+    "phaser": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "resend": "^6.40.0",
