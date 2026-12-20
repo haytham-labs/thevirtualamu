@@ -21,14 +21,14 @@
   },
   "dependencies": {
     "@amu/config": "workspace:*",
-    "@neondatabase/serverless": "^1.2.1",
+    "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^6.8.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
     "prisma": "^6.8.2",
-    "tsx": "^4.19.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3"
   }
 }
